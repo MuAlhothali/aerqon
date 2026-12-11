@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { CommandPalette, usePaletteHotkey } from "./command-palette";
+import { AERQON_VERSION } from "../version";
 import type { FindingDetailProjection, PrototypeProjection } from "../application/prototype-workflow";
 import { FindingDetail, findingTitle } from "./finding-detail";
 import { ReportView, type ReportKind } from "./report-view";
@@ -115,6 +116,6 @@ export function ProductConsole({ model }: { model: PrototypeProjection }) {
     {view === "settings" && <><p className="page-intro">{t("settingsIntro")}</p><Section title={t("overview")}><dl className="metadata-grid"><Meta label="Assessment ID"><Technical>{model.baseline.assessment.assessmentId}</Technical></Meta><Meta label={t("trigger")}>{t("review")}</Meta><Meta label={t("regions")}><Technical>{model.baseline.assessment.regions.join(" · ")}</Technical></Meta><Meta label={t("date")}><Technical>{model.baseline.assessment.assessmentDate}</Technical></Meta></dl></Section><Section title={t("manifest")}><div className="table-wrap" tabIndex={0} role="region" aria-label={title}><table><thead><tr><th>{t("rule")}</th><th>{t("version")}</th><th>{t("service")}</th><th>{t("resource")}</th><th>{t("expected")}</th></tr></thead><tbody>{model.baseline.ruleManifest.map((rule) => <tr key={rule.ruleId}><td><Technical>{rule.ruleId}</Technical></td><td>{rule.version}</td><td>{rule.service}</td><td><Technical>{rule.applicableResourceType}</Technical></td><td><Technical>{rule.requiredEvidence.join(", ")}</Technical></td></tr>)}</tbody></table></div></Section><Section title={t("sourceManifest")}>{model.baseline.sourceManifest.map((source) => <details className="disclosure" key={source.sourceId}><summary>{source.sourceName}</summary><pre dir="ltr">{JSON.stringify(source, null, 2)}</pre></details>)}</Section><p className="muted">{t("localOnly")}</p></>}
     {paletteOpen && <CommandPalette language={language} findings={model.actions} onClose={() => setPaletteOpen(false)}
       onView={(next) => navigate(next)} onFinding={(detail) => openDetail(detail)} />}
-    <footer className="app-footer"><span>AERQON Cloud · {t("product")}</span><span>{t("noCloud")}</span></footer></main></div>
+    <footer className="app-footer"><span>AERQON <bdi dir="ltr">v{AERQON_VERSION}</bdi> · {t("product")}</span><span>{t("noCloud")}</span></footer></main></div>
   </div>;
 }

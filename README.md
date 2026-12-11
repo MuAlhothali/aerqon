@@ -6,6 +6,8 @@ Cloud security evidence and remediation assurance for small SaaS teams using AWS
 
 AERQON turns supplied cloud configuration observations into an explainable remediation plan and verifies fixes only with fresh, matching evidence. Detection is not verification: a reported fix alone never resolves a finding.
 
+**Current release: [v1.4.0](https://github.com/MuAlhothali/aerqon/releases/tag/v1.4.0)** · [Changelog](CHANGELOG.md)
+
 It is a **local synthetic prototype**. It is not another connected scanner. Commercial demand, customer adoption and production readiness are not validated.
 
 ---
@@ -121,7 +123,7 @@ The console's domain is TypeScript; the evidence engine is Python, so the same r
 - `src/application/parity-contract.test.ts` regenerates the contract from the TypeScript domain and fails if the committed file is stale. Update it with `UPDATE_PARITY=1 npx vitest run src/application/parity-contract.test.ts`.
 - `engine/tests/test_parity.py` requires Python to reproduce every case exactly, including deterministic evaluation IDs, the rule definitions and the metrics.
 
-The contract holds 430+ evaluation cases: hostile input, CIDR edge cases (including a one-address gap), every evaluation state, and the full Northstar baseline and recheck.
+The contract holds 428 evaluation cases: hostile input, CIDR edge cases (including a one-address gap), every evaluation state, and the full Northstar baseline and recheck.
 
 ## Domain hardening contract
 

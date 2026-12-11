@@ -19,7 +19,7 @@ to one contract: `../contracts/parity/cases.json`.
   and the deterministic evaluation ID. It also checks the rule definitions and
   the metrics.
 
-The contract holds 430+ evaluation cases (hostile input, CIDR edge cases,
+The contract holds 428 evaluation cases (hostile input, CIDR edge cases,
 every evaluation state, the full Northstar baseline and recheck) and 3
 metrics cases.
 

@@ -24,6 +24,7 @@ A finding should not be considered resolved because someone reports it as fixed.
 - No billing
 - No database
 - No AI/LLM
+- Assurance metrics describe the synthetic assessment only
 - No automatic remediation
 - No compliance certification
 - No guaranteed risk reduction
@@ -42,6 +43,10 @@ Open:
 
     http://localhost:3000
 
+Or run the console and the Python evidence engine together with Docker:
+
+    docker compose up --build
+
 On this Windows machine, use the bundled Node npm launcher if the global npm command is broken:
 
     node "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" run dev
@@ -55,6 +60,8 @@ Start at the main AERQON console.
 Explain that the screen represents a synthetic Northstar SaaS assessment. It contains evidence, evaluations, findings, owners, actions, recheck results, and printable reports.
 
 Make clear that this is not live AWS data.
+
+Point to the assurance chain at the top: observe, evaluate, act, recheck, verify. Every number on it is computed from the synthetic evidence. Fifteen observations lead to one verified resolution, which is the point of the product: most work stops before verification.
 
 ### 2. Open SG-001
 
