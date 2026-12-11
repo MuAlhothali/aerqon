@@ -7,6 +7,8 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 
 ### Changed
 
+- **New visual identity, taken from the JUSOOR project.** Warm paper background, deep green for actions, gold for the brand and the selected page, Cairo for text and Bebas Neue for the large numbers, with a light sidebar. Light and dark themes both follow it.
+- **The Saudi regulations card speaks plain language.** Each framework shows its everyday name ("Private sector controls"), the authority that issued it, coloured status badges (needs fixing, missing evidence, no issue found, not checked) and a sentence per requirement ("Issue found in 1 of 2 checks"). Official codes stay visible but quiet, and the symbol strings are gone.
 - **The Assessment page is a dashboard.** Six KPI tiles (confirmed findings, open high severity, verified resolution, conclusive coverage, evidence gaps, mean time to verified resolution), an evaluation-results donut, baseline vs recheck bars, a remediation donut, a control matrix (every resource against every rule, switchable between baseline and recheck, failed cells open their finding), verification stages, the active remediation queue and findings by service. Every figure is computed from the projections. Charts carry text labels and counts, so no state is shown by color alone.
 - The assurance chain and the separate metrics panel are folded into the dashboard.
 - Arabic copy reviewed: plural units under counts (فحوص، عمليات رصد), "عمليات الرصد" for observations so it no longer collides with findings (الملاحظات), "المُراجِع" for reviewer, and a repeated phrase removed.

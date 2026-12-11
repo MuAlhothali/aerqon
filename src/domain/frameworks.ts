@@ -83,8 +83,8 @@ export const ruleFrameworkMap: Readonly<Record<SupportedRuleId, readonly string[
   "RDS-002": freeze(["NCNICC-1:2025 2-8-1-1", "ECC-2:2024 2-8", "CCC-2:2024 2-7-T-1-1", "PDPL Art. 19"]),
 });
 
-export const mappingLimitation = "A mapped rule supplies partial technical evidence for a reference. It never establishes that the control is met, and AERQON does not certify compliance.";
-export const mappingLimitationAr = "القاعدة المرتبطة تقدم دليلًا تقنيًا جزئيًا للضابط، ولا تثبت تحققه، وإيركون لا يمنح شهادة امتثال.";
+export const mappingLimitation = "Automated checks see only the technical side of each requirement in the cloud. Policies, procedures and people are outside what they can see, so AERQON does not certify compliance.";
+export const mappingLimitationAr = "الفحص الآلي يرى الجانب التقني فقط من كل متطلب في السحابة. السياسات والإجراءات والأشخاص خارج ما يراه، لذلك إيركون لا يمنح شهادة امتثال.";
 
 // Main control of a subcontrol reference: "2-5-1-5" -> "2-5-1".
 export function mainControlOf(reference: Readonly<ControlReference>): string | null {

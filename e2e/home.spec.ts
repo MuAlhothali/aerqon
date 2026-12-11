@@ -46,11 +46,11 @@ test("control matrix exports the evaluations as a CSV file", async ({ page }) =>
   expect(text).toContain("\"sg-demo-admin\"");
 });
 
-test("Saudi framework references expand to labelled controls", async ({ page }) => {
+test("Saudi regulations card explains requirements in plain words", async ({ page }) => {
   await page.goto("/");
-  const card = page.getByRole("region", { name: "Saudi framework references" });
+  const card = page.getByRole("region", { name: "Saudi regulations" });
   await expect(card).toBeVisible();
-  await card.getByText("Non-CNI Private Sector Entities Cybersecurity Controls").click();
+  await card.getByText("Show requirements").first().click();
   await expect(card.getByText("Restriction of network ports, protocols and services")).toBeVisible();
-  await expect(card.getByText(/does not certify compliance/)).toBeVisible();
+  await expect(card.getByText(/not a compliance certificate/)).toBeVisible();
 });
