@@ -34,3 +34,14 @@ test("quick search opens with Ctrl+K and jumps to a finding", async ({ page }) =
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("SSH");
 });
+
+test("control matrix exports the evaluations as a CSV file", async ({ page }) => {
+  await page.goto("/");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("aerqon-recheck-evaluations.csv");
+  const text = await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString("utf8"));
+  expect(text).toContain("\"evaluationState\"");
+  expect(text).toContain("\"sg-demo-admin\"");
+});

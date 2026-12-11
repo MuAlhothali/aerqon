@@ -15,7 +15,7 @@ export function Distribution({ title, note, items, compact = false }: { title: s
   </section>;
 }
 
-const evaluationTones = { PASS: "positive", FAIL: "negative", UNKNOWN: "unknown", NOT_EVALUATED: "neutral", ACCESS_DENIED: "denied", PARTIAL_EVIDENCE: "warning", NOT_APPLICABLE: "excluded" };
+export const evaluationTones: Record<string, string> = { PASS: "positive", FAIL: "negative", UNKNOWN: "unknown", NOT_EVALUATED: "neutral", ACCESS_DENIED: "denied", PARTIAL_EVIDENCE: "warning", NOT_APPLICABLE: "excluded" };
 export function EvaluationDistribution({ projection, language }: { projection: AssessmentProjection; language: Language }) {
   const conclusive = projection.coverage.counts.PASS + projection.coverage.counts.FAIL;
   return <Distribution title={language === "ar" ? "توزيع نتائج القواعد" : "Control evaluation distribution"} note={language === "ar" ? `${conclusive} تقييمًا حاسمًا (PASS + FAIL). وحدة العد: مورد × قاعدة. غير المنطبق ليس نجاحًا، والتغطية ليست درجة أمان.` : `${conclusive} conclusive evaluations (PASS + FAIL). Counted per resource × control. Not applicable is not a pass. Coverage is not a security score.`}

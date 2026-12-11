@@ -1,4 +1,4 @@
-﻿# AERQON | أريكون
+﻿# AERQON | إيركون
 
 Cloud security evidence and remediation assurance for small SaaS teams using AWS.
 
@@ -38,22 +38,25 @@ Evidence → validation → evaluation → prioritization → action → recheck
 | Exact evidence-to-source bindings, replay checks and same-assessment recheck | Implemented |
 | Assurance metrics computed from evidence and the verified workflow | Implemented |
 | Python evidence engine (CLI and HTTP service) pinned to the TypeScript domain by a parity contract | Implemented |
-| Console in English and Arabic, light and dark themes, assurance chain, Ctrl+K quick search, four printable reports with computed metrics | Implemented |
+| Assessment dashboard: KPI tiles, evaluation and remediation charts, baseline vs recheck bars, control matrix, verification stages | Implemented |
+| Console in English and Arabic, light and dark themes, Ctrl+K quick search, four printable reports with computed metrics | Implemented |
 | Docker Compose for the console and engine; CI for both languages and the images | Implemented |
 | Authenticated read-only AWS connector (IAM role, External ID, STS AssumeRole) | FUTURE / NOT IMPLEMENTED |
 | Accounts, tenancy, durable history, audit log, billing | FUTURE / NOT IMPLEMENTED |
 
 ## See the prototype
 
+![Assessment dashboard: KPI tiles, evaluation results, baseline vs recheck, remediation status](docs/images/dashboard-overview.png)
+
+![Control matrix: every resource against every rule, with the evaluation state in each cell](docs/images/control-matrix.png)
+
 ![Synthetic SG-001 recheck showing baseline FAIL, fresh PASS, and verified RESOLVED](docs/images/sg-001-recheck.png)
 
 **Detection is not verification.** In the synthetic Northstar example, SG-001 resolves only after fresh compatible evidence supports PASS.
 
-![Assessment overview with the assurance chain: observe, evaluate, act, recheck, verify](docs/images/assurance-chain.png)
+![Dashboard in dark mode](docs/images/dashboard-dark.png)
 
-![Assurance metrics computed from the synthetic assessment](docs/images/assurance-metrics.png)
-
-![Arabic quick search (Ctrl+K) filtering findings](docs/images/quick-search-ar.png)
+![Quick search (Ctrl+K) filtering findings](docs/images/quick-search.png)
 
 [Follow the product walkthrough](#product-walkthrough) · [Run locally](#commands) · [Public demo and validation guide](docs/public-demo-and-validation.md)
 
@@ -78,7 +81,7 @@ aerqon/
 │   ├── infrastructure/    Synthetic-format source adapters
 │   ├── application/       Pipeline, workflow, projections, assurance metrics
 │   ├── demo/              Northstar synthetic fixtures and composition root
-│   ├── presentation/      Console, finding detail, reports, metrics panel, quick search
+│   ├── presentation/      Console, dashboard charts, finding detail, reports, quick search
 │   └── app/               Next.js page, layout and styles
 ├── engine/                Python evidence engine (see engine/README.md)
 │   ├── src/aerqon_engine/ jsonsafe, evidence, rules, evaluate, metrics, api, cli
@@ -104,7 +107,7 @@ Both containers run as non-root users with read-only file systems and no Linux c
 
 ## Assurance metrics
 
-The Assessment page shows figures computed from the evaluations and the verified workflow (`src/application/metrics.ts`), never typed in. For the synthetic Northstar assessment:
+The Assessment dashboard shows figures computed from the evaluations and the verified workflow (`src/application/metrics.ts`), never typed in. For the synthetic Northstar assessment:
 
 | Metric | Value | Definition |
 | --- | --- | --- |
