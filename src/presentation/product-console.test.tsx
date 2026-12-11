@@ -116,3 +116,20 @@ describe("product interactions", () => {
     expect(container.querySelectorAll('[data-status="PARTIAL_EVIDENCE"]')).toHaveLength(1);
   });
 });
+
+describe("assurance metrics and quick search", () => {
+  it("shows computed metrics and opens the palette with Ctrl+K", () => {
+    render(<ProductConsole model={buildProductDemo()} />);
+    const panel = screen.getByRole("region", { name: "Assurance metrics" });
+    expect(within(panel).getByLabelText("86.7%")).toBeInTheDocument();
+    expect(within(panel).getByLabelText("16.7%")).toBeInTheDocument();
+    expect(within(panel).getByLabelText("24.0 hours")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const dialog = screen.getByRole("dialog", { name: "Quick search" });
+    fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "sg-demo-admin" } });
+    expect(within(dialog).getAllByRole("option")).toHaveLength(1);
+    fireEvent.keyDown(within(dialog).getByRole("combobox"), { key: "Enter" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/SSH/);
+  });
+});

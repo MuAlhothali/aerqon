@@ -22,3 +22,15 @@ test("serves hardened security headers without blocking the page", async ({ page
   await expect(page.getByRole("heading", { name: "Findings", level: 1 })).toBeVisible();
   expect(violations).toEqual([]);
 });
+
+test("quick search opens with Ctrl+K and jumps to a finding", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Assurance metrics" })).toContainText("86.7");
+  await page.keyboard.press("Control+K");
+  const dialog = page.getByRole("dialog", { name: "Quick search" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.type("sg-demo-admin");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("SSH");
+});

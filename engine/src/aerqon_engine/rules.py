@@ -1,0 +1,140 @@
+"""Versioned rule definitions, mirroring ``src/domain/rules.ts``.
+
+Generated from the TypeScript source and checked by the parity contract.
+A semantic change to one rule bumps only that rule's version.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Final
+
+CONFIDENCE_POLICY: Final = "HIGH only when required evidence is complete and retrieved."
+REFERENCES: Final = ("SYNTHETIC DEMO RULE",)
+
+RULES: Final[dict[str, dict[str, Any]]] = {
+    "SG-001": {
+        "ruleId": "SG-001",
+        "title": "Unrestricted SSH ingress",
+        "service": "EC2",
+        "applicableResourceType": "AWS::EC2::SecurityGroup",
+        "category": "NETWORK",
+        "description": "Detects TCP/22 ingress whose combined IPv4 or IPv6 source CIDRs cover the entire address family.",
+        "requiredEvidence": [
+            "DescribeSecurityGroups"
+        ],
+        "evaluationContract": "Complete ingress evidence is required.",
+        "defaultSeverity": "HIGH",
+        "severityRationale": "Administrative SSH exposure can increase attack surface.",
+        "remediationGuidance": "Restrict SSH to approved management CIDRs or remove the rule.",
+        "verificationCondition": "A recheck shows no TCP/22 ingress from 0.0.0.0/0, ::/0, or split ranges that together cover either address space.",
+        "knownLimitations": [
+            "Does not prove workload attachment or end-to-end Internet reachability.",
+            "Completeness of the supplied ingress-rule set is not independently established."
+        ],
+        "version": "1.3.0"
+    },
+    "SG-002": {
+        "ruleId": "SG-002",
+        "title": "Unrestricted all protocols",
+        "service": "EC2",
+        "applicableResourceType": "AWS::EC2::SecurityGroup",
+        "category": "NETWORK",
+        "description": "Detects all-protocol ingress whose combined IPv4 or IPv6 source CIDRs cover the entire address family.",
+        "requiredEvidence": [
+            "DescribeSecurityGroups"
+        ],
+        "evaluationContract": "Complete ingress evidence is required.",
+        "defaultSeverity": "HIGH",
+        "severityRationale": "Unrestricted all-protocol ingress expands attack surface.",
+        "remediationGuidance": "Restrict protocol and CIDR ranges to the minimum required.",
+        "verificationCondition": "A recheck shows no all-protocol ingress from 0.0.0.0/0, ::/0, or split ranges that together cover either address space.",
+        "knownLimitations": [
+            "Does not prove workload attachment or end-to-end reachability.",
+            "Completeness of the supplied ingress-rule set is not independently established."
+        ],
+        "version": "1.3.0"
+    },
+    "S3-001": {
+        "ruleId": "S3-001",
+        "title": "Public exposure indicators",
+        "service": "S3",
+        "applicableResourceType": "AWS::S3::Bucket",
+        "category": "DATA_EXPOSURE",
+        "description": "Evaluates complete policy-status evidence for public exposure.",
+        "requiredEvidence": [
+            "GetPublicAccessBlock",
+            "GetBucketPolicyStatus"
+        ],
+        "evaluationContract": "Policy status must be available to reach PASS or FAIL.",
+        "defaultSeverity": "HIGH",
+        "severityRationale": "Public buckets may expose data.",
+        "remediationGuidance": "Review bucket policy and public access controls.",
+        "verificationCondition": "A recheck returns IsPublic false with complete evidence.",
+        "knownLimitations": [
+            "Public Access Block disabled alone is a configuration signal, not confirmed public access."
+        ],
+        "version": "1.2.0"
+    },
+    "S3-002": {
+        "ruleId": "S3-002",
+        "title": "Default encryption configuration",
+        "service": "S3",
+        "applicableResourceType": "AWS::S3::Bucket",
+        "category": "DATA_PROTECTION",
+        "description": "Checks default bucket encryption configuration.",
+        "requiredEvidence": [
+            "GetEncryptionConfiguration"
+        ],
+        "evaluationContract": "Complete encryption configuration evidence is required.",
+        "defaultSeverity": "MEDIUM",
+        "severityRationale": "Default encryption supports data-protection expectations.",
+        "remediationGuidance": "Configure default bucket encryption.",
+        "verificationCondition": "A recheck observes default encryption enabled.",
+        "knownLimitations": [
+            "This is a SHOULD_HAVE control."
+        ],
+        "version": "1.2.0"
+    },
+    "RDS-001": {
+        "ruleId": "RDS-001",
+        "title": "RDS public-access configuration enabled",
+        "service": "RDS",
+        "applicableResourceType": "AWS::RDS::DBInstance",
+        "category": "NETWORK",
+        "description": "Checks the PubliclyAccessible configuration flag.",
+        "requiredEvidence": [
+            "DescribeDBInstances"
+        ],
+        "evaluationContract": "Complete DB instance evidence is required.",
+        "defaultSeverity": "HIGH",
+        "severityRationale": "Public-access configuration can increase exposure relevance.",
+        "remediationGuidance": "Disable public accessibility unless explicitly required and approved.",
+        "verificationCondition": "A recheck observes PubliclyAccessible false.",
+        "knownLimitations": [
+            "Does not establish end-to-end Internet reachability."
+        ],
+        "version": "1.2.0"
+    },
+    "RDS-002": {
+        "ruleId": "RDS-002",
+        "title": "Storage encryption disabled",
+        "service": "RDS",
+        "applicableResourceType": "AWS::RDS::DBInstance",
+        "category": "DATA_PROTECTION",
+        "description": "Checks the StorageEncrypted configuration flag.",
+        "requiredEvidence": [
+            "DescribeDBInstances"
+        ],
+        "evaluationContract": "Complete DB instance evidence is required.",
+        "defaultSeverity": "HIGH",
+        "severityRationale": "Unencrypted storage can increase data-at-rest risk.",
+        "remediationGuidance": "Enable storage encryption through an approved migration path.",
+        "verificationCondition": "A recheck observes StorageEncrypted true.",
+        "knownLimitations": [
+            "Configuration only; no data classification is inferred."
+        ],
+        "version": "1.2.0"
+    }
+}
+
+RULE_IDS: Final = tuple(sorted(RULES))

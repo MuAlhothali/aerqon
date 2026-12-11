@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aerqon-engine"
+version = "0.1.0"
+description = "AERQON evidence evaluation engine and assurance metrics (Python). Synthetic prototype: DEMO DATA, NO LIVE AWS."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = []
+
+[project.optional-dependencies]
+api = ["fastapi==0.167.0", "uvicorn==0.56.0"]
+dev = ["pytest==9.2.0", "httpx2==2.18.1", "uvicorn==0.56.0", "fastapi==0.167.0", "ruff==0.17.7", "mypy==2.4.1"]
+
+[project.scripts]
+aerqon-engine = "aerqon_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101", "SIM108"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
