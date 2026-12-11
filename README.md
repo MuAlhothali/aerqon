@@ -54,9 +54,9 @@ Evidence → validation → evaluation → prioritization → action → recheck
 
 **Detection is not verification.** In the synthetic Northstar example, SG-001 resolves only after fresh compatible evidence supports PASS.
 
-![Arabic dashboard in dark mode](docs/images/dashboard-ar-dark.png)
+![Dashboard in dark mode](docs/images/dashboard-dark.png)
 
-![Arabic quick search (Ctrl+K) filtering findings](docs/images/quick-search-ar.png)
+![Quick search (Ctrl+K) filtering findings](docs/images/quick-search.png)
 
 [Follow the product walkthrough](#product-walkthrough) · [Run locally](#commands) · [Public demo and validation guide](docs/public-demo-and-validation.md)
 
