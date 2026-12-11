@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse, Response
 
 from . import __version__
 from .evaluate import EVALUATION_STATES, EvaluationContextError, evaluate_assessment, evaluate_rule
+from .frameworks import FRAMEWORKS, REFERENCES, RULE_MAP, framework_coverage
 from .jsonsafe import BoundedJsonError, is_timestamp, nonempty, parse_bounded
 from .metrics import MetricsError, compute_metrics
 from .rules import CONFIDENCE_POLICY, RULES
@@ -141,6 +142,23 @@ def create_app() -> FastAPI:
                     for item in evaluations if item["evaluationState"] == "FAIL"]
         return {"evaluations": evaluations, "coverage": {"counts": counts, "total": len(evaluations)},
                 "metrics": compute_metrics(evaluations, findings), **LABELS}
+
+    @app.get("/v1/frameworks")
+    def frameworks() -> dict[str, Any]:
+        return {"frameworks": FRAMEWORKS, "references": REFERENCES, "ruleMap": RULE_MAP,
+                "limitation": "Mapped rules supply partial technical evidence only; AERQON does not certify compliance.",
+                **LABELS}
+
+    @app.post("/v1/frameworks/coverage")
+    async def coverage(request: Request) -> dict[str, Any]:
+        data = await body(request)
+        only(data, "evaluations")
+        evaluations = data.get("evaluations")
+        if not isinstance(evaluations, list) or not all(
+                isinstance(e, dict) and set(e) == {"ruleId", "evaluationState"} and nonempty(e["ruleId"])
+                and e["evaluationState"] in EVALUATION_STATES for e in evaluations):
+            raise RequestError(422, "Expected evaluations of {ruleId, evaluationState}.")
+        return {"coverage": framework_coverage(evaluations), **LABELS}
 
     @app.post("/v1/metrics")
     async def metrics(request: Request) -> dict[str, Any]:

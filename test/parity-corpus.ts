@@ -4,6 +4,8 @@ import { evaluateRule } from "../src/domain/evaluate";
 import { ruleDefinitions, type SupportedRuleId } from "../src/domain/rules";
 import type { EvidenceObject } from "../src/domain/types";
 import { computeMetrics, metricsInput, type MetricsInput } from "../src/application/metrics";
+import { frameworkCoverage, type CoverageEvaluation } from "../src/application/framework-coverage";
+import { controlReferences, frameworkDefinitions, ruleFrameworkMap } from "../src/domain/frameworks";
 
 // The cross-language contract. Every case is built from TypeScript code and
 // evaluated by the TypeScript domain; the Python engine must reproduce each
@@ -14,6 +16,7 @@ export interface EvaluationCase {
   evidence: unknown[]; expected: unknown;
 }
 export interface MetricsCase { name: string; input: MetricsInput; expected: unknown; }
+export interface CoverageCase { name: string; evaluations: CoverageEvaluation[]; expected: unknown; }
 
 const ruleIds = Object.keys(ruleDefinitions).sort() as SupportedRuleId[];
 const context = { assessmentId: "assessment-northstar-baseline", evaluatedAt: "2026-09-09T01:00:00.000Z", inScope: true };
@@ -109,7 +112,7 @@ const dataCases: [string, unknown[]][] = [
   ["rds-denied", [rds({}, { retrievalState: "ACCESS_DENIED", completeness: "INSUFFICIENT" })]],
 ];
 
-export function buildParityCases(): { rules: unknown; evaluations: EvaluationCase[]; metrics: MetricsCase[] } {
+export function buildParityCases(): { rules: unknown; frameworks: unknown; evaluations: EvaluationCase[]; metrics: MetricsCase[]; frameworkCoverage: CoverageCase[] } {
   const evaluations: EvaluationCase[] = [];
   const add = (name: string, ruleId: SupportedRuleId, evidence: unknown[], caseContext: EvaluationCase["context"] = context) =>
     evaluations.push({ name: name + " / " + ruleId, ruleId, context: caseContext, evidence: json(evidence), expected: json(evaluateRule(ruleId, evidence, caseContext)) });
@@ -137,5 +140,19 @@ export function buildParityCases(): { rules: unknown; evaluations: EvaluationCas
       { severity: "CRITICAL", remediationState: "REOPENED", detectedAt: "2026-01-01T00:00:00.000Z", evidenceFreshness: "MISSING", origin: "RECHECK" },
     ] };
   metrics.push({ name: "rounding-and-severity", input: rounding, expected: json(computeMetrics(rounding)) });
-  return { rules: json(ruleDefinitions), evaluations, metrics };
+  const states = (evaluations: readonly { ruleId: string; evaluationState: CoverageEvaluation["evaluationState"] }[]) =>
+    evaluations.map(({ ruleId, evaluationState }) => ({ ruleId, evaluationState }));
+  const coverageInputs: [string, CoverageEvaluation[]][] = [
+    ["empty", []],
+    ["northstar-baseline", states(model.baseline.evaluations)],
+    ["northstar-recheck", states(model.current.evaluations)],
+    ["fail-outweighs-pass", [{ ruleId: "SG-001", evaluationState: "PASS" }, { ruleId: "SG-002", evaluationState: "FAIL" }]],
+    ["gap-not-pass", [{ ruleId: "S3-002", evaluationState: "PASS" }, { ruleId: "RDS-002", evaluationState: "ACCESS_DENIED" }]],
+    ["all-pass", [{ ruleId: "S3-002", evaluationState: "PASS" }, { ruleId: "RDS-002", evaluationState: "PASS" }]],
+    ["not-applicable-only", [{ ruleId: "RDS-001", evaluationState: "NOT_APPLICABLE" }]],
+    ["unmapped-rule", [{ ruleId: "XX-1", evaluationState: "FAIL" }]],
+  ];
+  const coverage = coverageInputs.map(([name, items]) => ({ name, evaluations: items, expected: json(frameworkCoverage(items)) }));
+  return { rules: json(ruleDefinitions), frameworks: json({ definitions: frameworkDefinitions, references: controlReferences, ruleMap: ruleFrameworkMap }),
+    evaluations, metrics, frameworkCoverage: coverage };
 }

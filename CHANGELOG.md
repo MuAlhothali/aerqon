@@ -7,12 +7,16 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 
 ### Changed
 
+- **New visual identity, taken from the JUSOOR project.** Warm paper background, deep green for actions, gold for the brand and the selected page, Cairo for text and Bebas Neue for the large numbers, with a light sidebar. Light and dark themes both follow it.
+- **The Saudi regulations card speaks plain language.** Each framework shows its everyday name ("Private sector controls"), the authority that issued it, coloured status badges (needs fixing, missing evidence, no issue found, not checked) and a sentence per requirement ("Issue found in 1 of 2 checks"). Official codes stay visible but quiet, and the symbol strings are gone.
 - **The Assessment page is a dashboard.** Six KPI tiles (confirmed findings, open high severity, verified resolution, conclusive coverage, evidence gaps, mean time to verified resolution), an evaluation-results donut, baseline vs recheck bars, a remediation donut, a control matrix (every resource against every rule, switchable between baseline and recheck, failed cells open their finding), verification stages, the active remediation queue and findings by service. Every figure is computed from the projections. Charts carry text labels and counts, so no state is shown by color alone.
 - The assurance chain and the separate metrics panel are folded into the dashboard.
 - Arabic copy reviewed: plural units under counts (فحوص، عمليات رصد), "عمليات الرصد" for observations so it no longer collides with findings (الملاحظات), "المُراجِع" for reviewer, and a repeated phrase removed.
 
 ### Added
 
+- **Saudi framework references.** Every rule is mapped to the Saudi references it produces technical evidence for: NCNICC-1:2025 (private sector, subcontrol level; 3 of 65 main controls touched), ECC-2:2024 and CCC-2:2024 (subdomain level, plus tenant control 2-7-T-1-1) and PDPL Article 19. A dashboard card shows per-framework and per-reference status for the baseline or the recheck (failure observed, evidence gap, no failure observed, not assessed). Findings list their references, and the CSV export gains a `frameworkReferences` column. The wording never says a control is met; AERQON does not certify compliance.
+- Python engine: `GET /v1/frameworks` and `POST /v1/frameworks/coverage`, with the catalog and eight coverage cases pinned in the parity contract.
 - **CSV export** of the control matrix for the selected snapshot. Every cell is quoted, and cells that start with `=`, `+`, `-`, `@`, tab or carriage return are prefixed so spreadsheet apps cannot run them as formulas (CSV injection).
 
 ### Security

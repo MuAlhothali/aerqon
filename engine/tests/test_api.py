@@ -53,6 +53,20 @@ def test_metrics_endpoint_matches_contract(contract: dict) -> None:
     assert post("/v1/metrics", case["input"]).json()["metrics"] == case["expected"]
 
 
+def test_framework_endpoints_match_contract(contract: dict) -> None:
+    catalog = client.get("/v1/frameworks").json()
+    assert catalog["ruleMap"] == contract["frameworks"]["ruleMap"]
+    assert "does not certify compliance" in catalog["limitation"]
+    case = next(item for item in contract["frameworkCoverage"] if item["name"] == "northstar-recheck")
+    assert post("/v1/frameworks/coverage", {"evaluations": case["evaluations"]}).json()["coverage"] == case["expected"]
+
+
+def test_framework_coverage_rejects_bad_input() -> None:
+    assert post("/v1/frameworks/coverage", {"evaluations": [{"ruleId": "SG-001", "evaluationState": "MET"}]}).status_code == 422
+    assert post("/v1/frameworks/coverage", {"evaluations": [{"ruleId": "", "evaluationState": "PASS"}]}).status_code == 422
+    assert post("/v1/frameworks/coverage", {"evaluations": [], "extra": 1}).status_code in (400, 422)
+
+
 def test_hostile_requests_are_refused() -> None:
     assert client.post("/v1/evaluate", content="{}", headers={"content-type": "text/plain"}).status_code == 415
     assert client.post("/v1/evaluate", content="x" * (MAX_BODY_BYTES + 1),

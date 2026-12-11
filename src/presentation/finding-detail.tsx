@@ -1,5 +1,6 @@
 import type { FindingDetailProjection, PrototypeProjection } from "../application/prototype-workflow";
 import { priorityExplanation, ruleArabic, translate, type Language, type MessageKey } from "./i18n";
+import { FindingFrameworkReferences } from "./framework-card";
 import { Meta, Section, Status, Technical, formatLimitations } from "./primitives";
 
 export function findingTitle(detail: FindingDetailProjection, language: Language) {
@@ -45,6 +46,7 @@ export function FindingDetail({ detail: d, model, language, onRecheck }: { detai
         {imported.map((source) => <details className="disclosure" key={source.sourceId}><summary><Technical>{source.sourceType}</Technical></summary><dl className="metadata-grid"><Meta label={t("source")}><Technical>{source.sourceId}</Technical></Meta><Meta label={t("importer")}><Technical>{source.importerVersion}</Technical></Meta><Meta label={t("date")}><Technical>{source.collectedAt}</Technical></Meta><Meta label={t("version")}><Technical>{source.sourceVersion ?? "UNSPECIFIED"}</Technical></Meta></dl><pre dir="ltr">{JSON.stringify(source.observations, null, 2)}</pre></details>)}</div>
         <div className="enrichment-summary"><h3>{t("enrichment")}</h3><p>{t("addedValue")}</p></div></div></Section>}
       <Section title={t("timeline")}><ol className="timeline">{d.timeline.map((event) => <li key={event.eventId}><span className="timeline-node" aria-hidden="true" /><div><h3>{t(event.eventType === "DETECTED" ? "detected" : event.eventType === "ACKNOWLEDGED" ? "assigned" : "rechecked")}</h3><Technical>{event.eventAt}</Technical><p>{arabic ? event.eventType === "DETECTED" ? ar?.why : event.eventType === "ACKNOWLEDGED" ? t("customerNote") : t(d.verification) : event.description}</p></div></li>)}</ol></Section>
+      <FindingFrameworkReferences ruleId={d.finding.ruleId} language={language} />
       <div className="limitations"><h3>{t("limitations")}</h3><p>{arabic ? ar?.limitation : formatLimitations(d.finding.limitations)}</p><p>{t("limitationSummary")}</p></div>
     </div><aside className="operational-record" aria-label={t("operationalRecord")}>
       <div className="operation-heading"><p className="eyebrow">{t("operationalRecord")}</p><Status value={d.finding.remediationState} language={language} kind="remediation" /></div>

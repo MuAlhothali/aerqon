@@ -21,9 +21,10 @@ It is a **local synthetic prototype**. It is not another connected scanner. Comm
 5. [Quick start with Docker](#quick-start-with-docker)
 6. [Local development](#commands)
 7. [Assurance metrics](#assurance-metrics)
-8. [Two languages, one contract](#two-languages-one-contract)
-9. [Domain hardening contract](#domain-hardening-contract)
-10. [Prototype limitations](#prototype-limitations)
+8. [Saudi framework references](#saudi-framework-references)
+9. [Two languages, one contract](#two-languages-one-contract)
+10. [Domain hardening contract](#domain-hardening-contract)
+11. [Prototype limitations](#prototype-limitations)
 
 ---
 
@@ -39,6 +40,7 @@ Evidence → validation → evaluation → prioritization → action → recheck
 | Assurance metrics computed from evidence and the verified workflow | Implemented |
 | Python evidence engine (CLI and HTTP service) pinned to the TypeScript domain by a parity contract | Implemented |
 | Assessment dashboard: KPI tiles, evaluation and remediation charts, baseline vs recheck bars, control matrix, verification stages | Implemented |
+| Saudi framework references: each rule mapped to NCNICC-1:2025, ECC-2:2024, CCC-2:2024 and PDPL Article 19, with per-reference status in the dashboard, finding detail, CSV export and the Python API | Implemented |
 | Console in English and Arabic, light and dark themes, Ctrl+K quick search, four printable reports with computed metrics | Implemented |
 | Docker Compose for the console and engine; CI for both languages and the images | Implemented |
 | Authenticated read-only AWS connector (IAM role, External ID, STS AssumeRole) | FUTURE / NOT IMPLEMENTED |
@@ -119,12 +121,29 @@ The Assessment dashboard shows figures computed from the evaluations and the ver
 
 These describe one synthetic assessment. They are not a posture score, benchmark, compliance percentage or customer result.
 
+## Saudi framework references
+
+Saudi regulation now reaches most private companies, not only government and critical infrastructure. The NCA adopted the Non-CNI Private Sector Entities Cybersecurity Controls (NCNICC-1:2025) on 28 December 2025: large entities carry 65 main controls and small and medium entities 26. The Personal Data Protection Law (Article 19) requires technical measures to protect personal data in every company that processes it.
+
+AERQON maps each rule to the references it produces technical evidence for (`src/domain/frameworks.ts`). NCNICC references are subcontrols (for example 2-5-1-5 under main control 2-5-1); ECC-2:2024 and CCC-2:2024 references are at subdomain level, except the CCC tenant control 2-7-T-1-1 (strong encryption), which was confirmed in the published text. The six rules touch 3 of the 65 NCNICC main controls.
+
+| Rule | NCNICC-1:2025 | ECC-2:2024 | CCC-2:2024 | PDPL |
+| --- | --- | --- | --- | --- |
+| SG-001, SG-002 | 2-5-1-5 Ports, protocols and services | 2-5 | 2-4 | |
+| S3-001 | 2-2-1-3 Least privilege | 2-7 | 2-6 | Art. 19 |
+| S3-002, RDS-002 | 2-8-1-1 Encryption at rest and in transit | 2-8 | 2-7-T-1-1 | Art. 19 |
+| RDS-001 | 2-5-1-2 Network segmentation | 2-5 | 2-4 | Art. 19 |
+
+![Saudi framework references card in the AERQON dashboard](docs/images/saudi-frameworks.png)
+
+The dashboard reports each reference as **failure observed**, **evidence gap**, **no failure observed** or **not assessed**. One FAIL outweighs any number of PASS results, and an inconclusive evaluation can never make a reference look clean. The statuses avoid the word "compliant" on purpose: a mapped rule is partial technical evidence, every control also has policy, process and people requirements, and AERQON does not certify compliance. The Python engine serves the same catalog at `GET /v1/frameworks` and computes the same statuses at `POST /v1/frameworks/coverage`, pinned by the parity contract.
+
 ## Two languages, one contract
 
 The console's domain is TypeScript; the evidence engine is Python, so the same rules can run as a service, a CLI or in data pipelines. Two implementations of a security decision are only safe if they cannot drift apart, so both are pinned to `contracts/parity/cases.json`:
 
 - `src/application/parity-contract.test.ts` regenerates the contract from the TypeScript domain and fails if the committed file is stale. Update it with `UPDATE_PARITY=1 npx vitest run src/application/parity-contract.test.ts`.
-- `engine/tests/test_parity.py` requires Python to reproduce every case exactly, including deterministic evaluation IDs, the rule definitions and the metrics.
+- `engine/tests/test_parity.py` requires Python to reproduce every case exactly, including deterministic evaluation IDs, the rule definitions, the metrics and the Saudi framework catalog and coverage.
 
 The contract holds 428 evaluation cases: hostile input, CIDR edge cases (including a one-address gap), every evaluation state, and the full Northstar baseline and recheck.
 

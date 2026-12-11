@@ -148,6 +148,172 @@
       ]
     }
   },
+  "frameworks": {
+    "definitions": {
+      "NCNICC-1:2025": {
+        "frameworkId": "NCNICC-1:2025",
+        "name": "Non-CNI Private Sector Entities Cybersecurity Controls",
+        "nameAr": "ضوابط الأمن السيبراني لجهات القطاع الخاص من غير البنى التحتية الحساسة",
+        "issuer": "National Cybersecurity Authority (NCA)",
+        "appliesTo": "Private sector entities that are not critical national infrastructure",
+        "appliesToAr": "جهات القطاع الخاص غير المصنفة بنى تحتية حساسة",
+        "publishedMainControls": 65
+      },
+      "ECC-2:2024": {
+        "frameworkId": "ECC-2:2024",
+        "name": "Essential Cybersecurity Controls",
+        "nameAr": "الضوابط الأساسية للأمن السيبراني",
+        "issuer": "National Cybersecurity Authority (NCA)",
+        "appliesTo": "Government entities, CNI operators and entities serving them",
+        "appliesToAr": "الجهات الحكومية ومشغلو البنى التحتية الحساسة ومن يخدمهم",
+        "publishedMainControls": 108
+      },
+      "CCC-2:2024": {
+        "frameworkId": "CCC-2:2024",
+        "name": "Cloud Cybersecurity Controls (tenant)",
+        "nameAr": "ضوابط الأمن السيبراني للحوسبة السحابية (المستأجر)",
+        "issuer": "National Cybersecurity Authority (NCA)",
+        "appliesTo": "Cloud service tenants within the ECC scope",
+        "appliesToAr": "مستأجرو الخدمات السحابية ضمن نطاق الضوابط الأساسية",
+        "publishedMainControls": null
+      },
+      "PDPL": {
+        "frameworkId": "PDPL",
+        "name": "Personal Data Protection Law",
+        "nameAr": "نظام حماية البيانات الشخصية",
+        "issuer": "Saudi Data and AI Authority (SDAIA)",
+        "appliesTo": "Any entity processing personal data in the Kingdom",
+        "appliesToAr": "كل جهة تعالج بيانات شخصية في المملكة",
+        "publishedMainControls": null
+      }
+    },
+    "references": {
+      "NCNICC-1:2025 2-2-1-3": {
+        "referenceId": "NCNICC-1:2025 2-2-1-3",
+        "frameworkId": "NCNICC-1:2025",
+        "controlId": "2-2-1-3",
+        "level": "SUBCONTROL",
+        "title": "Authorization by need-to-know, least privilege and segregation of duties",
+        "titleAr": "منح الصلاحيات وفق الحاجة إلى المعرفة والحد الأدنى من الصلاحيات وفصل المهام"
+      },
+      "NCNICC-1:2025 2-5-1-2": {
+        "referenceId": "NCNICC-1:2025 2-5-1-2",
+        "frameworkId": "NCNICC-1:2025",
+        "controlId": "2-5-1-2",
+        "level": "SUBCONTROL",
+        "title": "Network segmentation",
+        "titleAr": "عزل الشبكات وتقسيمها"
+      },
+      "NCNICC-1:2025 2-5-1-5": {
+        "referenceId": "NCNICC-1:2025 2-5-1-5",
+        "frameworkId": "NCNICC-1:2025",
+        "controlId": "2-5-1-5",
+        "level": "SUBCONTROL",
+        "title": "Restriction of network ports, protocols and services",
+        "titleAr": "تقييد منافذ الشبكة وبروتوكولاتها وخدماتها"
+      },
+      "NCNICC-1:2025 2-8-1-1": {
+        "referenceId": "NCNICC-1:2025 2-8-1-1",
+        "frameworkId": "NCNICC-1:2025",
+        "controlId": "2-8-1-1",
+        "level": "SUBCONTROL",
+        "title": "Encryption of data at rest and in transit",
+        "titleAr": "تشفير البيانات أثناء التخزين والنقل"
+      },
+      "ECC-2:2024 2-5": {
+        "referenceId": "ECC-2:2024 2-5",
+        "frameworkId": "ECC-2:2024",
+        "controlId": "2-5",
+        "level": "SUBDOMAIN",
+        "title": "Networks Security Management",
+        "titleAr": "إدارة أمن الشبكات"
+      },
+      "ECC-2:2024 2-7": {
+        "referenceId": "ECC-2:2024 2-7",
+        "frameworkId": "ECC-2:2024",
+        "controlId": "2-7",
+        "level": "SUBDOMAIN",
+        "title": "Data and Information Protection",
+        "titleAr": "حماية البيانات والمعلومات"
+      },
+      "ECC-2:2024 2-8": {
+        "referenceId": "ECC-2:2024 2-8",
+        "frameworkId": "ECC-2:2024",
+        "controlId": "2-8",
+        "level": "SUBDOMAIN",
+        "title": "Cryptography",
+        "titleAr": "التشفير"
+      },
+      "CCC-2:2024 2-4": {
+        "referenceId": "CCC-2:2024 2-4",
+        "frameworkId": "CCC-2:2024",
+        "controlId": "2-4",
+        "level": "SUBDOMAIN",
+        "title": "Networks Security Management",
+        "titleAr": "إدارة أمن الشبكات"
+      },
+      "CCC-2:2024 2-6": {
+        "referenceId": "CCC-2:2024 2-6",
+        "frameworkId": "CCC-2:2024",
+        "controlId": "2-6",
+        "level": "SUBDOMAIN",
+        "title": "Data and Information Protection",
+        "titleAr": "حماية البيانات والمعلومات"
+      },
+      "CCC-2:2024 2-7-T-1-1": {
+        "referenceId": "CCC-2:2024 2-7-T-1-1",
+        "frameworkId": "CCC-2:2024",
+        "controlId": "2-7-T-1-1",
+        "level": "SUBCONTROL",
+        "title": "Strong encryption per the advanced level of NCS-1:2020",
+        "titleAr": "التشفير القوي وفق المستوى المتقدم من المعايير الوطنية للتشفير"
+      },
+      "PDPL Art. 19": {
+        "referenceId": "PDPL Art. 19",
+        "frameworkId": "PDPL",
+        "controlId": "Art. 19",
+        "level": "ARTICLE",
+        "title": "Organizational, administrative and technical measures to protect personal data",
+        "titleAr": "التدابير التنظيمية والإدارية والتقنية لحماية البيانات الشخصية"
+      }
+    },
+    "ruleMap": {
+      "SG-001": [
+        "NCNICC-1:2025 2-5-1-5",
+        "ECC-2:2024 2-5",
+        "CCC-2:2024 2-4"
+      ],
+      "SG-002": [
+        "NCNICC-1:2025 2-5-1-5",
+        "ECC-2:2024 2-5",
+        "CCC-2:2024 2-4"
+      ],
+      "S3-001": [
+        "NCNICC-1:2025 2-2-1-3",
+        "ECC-2:2024 2-7",
+        "CCC-2:2024 2-6",
+        "PDPL Art. 19"
+      ],
+      "S3-002": [
+        "NCNICC-1:2025 2-8-1-1",
+        "ECC-2:2024 2-8",
+        "CCC-2:2024 2-7-T-1-1",
+        "PDPL Art. 19"
+      ],
+      "RDS-001": [
+        "NCNICC-1:2025 2-5-1-2",
+        "ECC-2:2024 2-5",
+        "CCC-2:2024 2-4",
+        "PDPL Art. 19"
+      ],
+      "RDS-002": [
+        "NCNICC-1:2025 2-8-1-1",
+        "ECC-2:2024 2-8",
+        "CCC-2:2024 2-7-T-1-1",
+        "PDPL Art. 19"
+      ]
+    }
+  },
   "evaluations": [
     {
       "name": "world-ssh-ipv4 / RDS-001",
@@ -47480,6 +47646,2087 @@
           "percent": 66.7
         }
       }
+    }
+  ],
+  "frameworkCoverage": [
+    {
+      "name": "empty",
+      "evaluations": [],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 4
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 1
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "northstar-baseline",
+      "evaluations": [
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "ACCESS_DENIED"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_EVALUATED"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        }
+      ],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 4,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 1,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 3,
+              "fail": 3,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 2,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 3,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 4,
+              "fail": 4,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 2,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 3,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 4,
+              "fail": 4,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 2,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 1,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 5,
+              "fail": 3,
+              "inconclusive": 2,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "northstar-recheck",
+      "evaluations": [
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "FAIL"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "ACCESS_DENIED"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_EVALUATED"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "S3-001",
+          "evaluationState": "PARTIAL_EVIDENCE"
+        },
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "NOT_APPLICABLE"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "NOT_APPLICABLE"
+        }
+      ],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 3,
+            "EVIDENCE_GAP": 1,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 2,
+              "fail": 0,
+              "inconclusive": 1,
+              "status": "EVIDENCE_GAP"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 1,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 4,
+              "fail": 2,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 2,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 2,
+            "EVIDENCE_GAP": 1,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 5,
+              "fail": 3,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 2,
+              "fail": 0,
+              "inconclusive": 1,
+              "status": "EVIDENCE_GAP"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 2,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 2,
+            "EVIDENCE_GAP": 1,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 5,
+              "fail": 3,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 2,
+              "fail": 0,
+              "inconclusive": 1,
+              "status": "EVIDENCE_GAP"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 1,
+              "inconclusive": 2,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 1,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 5,
+              "fail": 2,
+              "inconclusive": 3,
+              "status": "FAILURE_OBSERVED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fail-outweighs-pass",
+      "evaluations": [
+        {
+          "ruleId": "SG-001",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "SG-002",
+          "evaluationState": "FAIL"
+        }
+      ],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 1,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 1,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 1,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 2
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 1,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 1,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 2
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 1,
+              "fail": 1,
+              "inconclusive": 0,
+              "status": "FAILURE_OBSERVED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 1
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gap-not-pass",
+      "evaluations": [
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "ACCESS_DENIED"
+        }
+      ],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 1,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 1,
+              "fail": 0,
+              "inconclusive": 1,
+              "status": "EVIDENCE_GAP"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 1,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 2
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 1,
+              "fail": 0,
+              "inconclusive": 1,
+              "status": "EVIDENCE_GAP"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 1,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 2
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 1,
+              "fail": 0,
+              "inconclusive": 1,
+              "status": "EVIDENCE_GAP"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 1,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 1,
+              "fail": 0,
+              "inconclusive": 1,
+              "status": "EVIDENCE_GAP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "all-pass",
+      "evaluations": [
+        {
+          "ruleId": "S3-002",
+          "evaluationState": "PASS"
+        },
+        {
+          "ruleId": "RDS-002",
+          "evaluationState": "PASS"
+        }
+      ],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 1,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NO_FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 1,
+            "NOT_ASSESSED": 2
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NO_FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 1,
+            "NOT_ASSESSED": 2
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NO_FAILURE_OBSERVED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 1,
+            "NOT_ASSESSED": 0
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 2,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NO_FAILURE_OBSERVED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "not-applicable-only",
+      "evaluations": [
+        {
+          "ruleId": "RDS-001",
+          "evaluationState": "NOT_APPLICABLE"
+        }
+      ],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 4
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 1
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unmapped-rule",
+      "evaluations": [
+        {
+          "ruleId": "XX-1",
+          "evaluationState": "FAIL"
+        }
+      ],
+      "expected": [
+        {
+          "frameworkId": "NCNICC-1:2025",
+          "publishedMainControls": 65,
+          "referencesMapped": 4,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 4
+          },
+          "references": [
+            {
+              "referenceId": "NCNICC-1:2025 2-2-1-3",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-2-1-3",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-2",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-2",
+              "ruleIds": [
+                "RDS-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-5-1-5",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-5-1-5",
+              "ruleIds": [
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "NCNICC-1:2025 2-8-1-1",
+              "frameworkId": "NCNICC-1:2025",
+              "controlId": "2-8-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "ECC-2:2024",
+          "publishedMainControls": 108,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "ECC-2:2024 2-5",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-5",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-7",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-7",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "ECC-2:2024 2-8",
+              "frameworkId": "ECC-2:2024",
+              "controlId": "2-8",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "CCC-2:2024",
+          "publishedMainControls": null,
+          "referencesMapped": 3,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 3
+          },
+          "references": [
+            {
+              "referenceId": "CCC-2:2024 2-4",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-4",
+              "ruleIds": [
+                "RDS-001",
+                "SG-001",
+                "SG-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-6",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-6",
+              "ruleIds": [
+                "S3-001"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            },
+            {
+              "referenceId": "CCC-2:2024 2-7-T-1-1",
+              "frameworkId": "CCC-2:2024",
+              "controlId": "2-7-T-1-1",
+              "ruleIds": [
+                "RDS-002",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        },
+        {
+          "frameworkId": "PDPL",
+          "publishedMainControls": null,
+          "referencesMapped": 1,
+          "statusCounts": {
+            "FAILURE_OBSERVED": 0,
+            "EVIDENCE_GAP": 0,
+            "NO_FAILURE_OBSERVED": 0,
+            "NOT_ASSESSED": 1
+          },
+          "references": [
+            {
+              "referenceId": "PDPL Art. 19",
+              "frameworkId": "PDPL",
+              "controlId": "Art. 19",
+              "ruleIds": [
+                "RDS-001",
+                "RDS-002",
+                "S3-001",
+                "S3-002"
+              ],
+              "pass": 0,
+              "fail": 0,
+              "inconclusive": 0,
+              "status": "NOT_ASSESSED"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

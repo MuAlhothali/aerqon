@@ -2,6 +2,7 @@ import type { FindingDetailProjection, PrototypeProjection } from "../applicatio
 import { translate, type Language, type MessageKey } from "./i18n";
 import { findingTitle } from "./finding-detail";
 import { Status, Technical } from "./primitives";
+import { FrameworkCoverageCard } from "./framework-card";
 import { Card, ControlMatrix, EvaluationDonut, KpiRow, RemediationDonut, ServiceBars, SnapshotComparison, VerificationFunnel } from "./dashboard";
 
 interface Props {
@@ -66,6 +67,8 @@ export function AssessmentOverview({ model, language, onFinding, onNavigate }: P
         </Card>
       </div>
     </div>
+
+    <FrameworkCoverageCard model={model} language={language} />
 
     <div className="dash-grid dash-grid-two">
       <ServiceBars model={model} language={language} />

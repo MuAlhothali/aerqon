@@ -42,16 +42,16 @@ export function KpiRow({ model, language, onNavigate }: { model: PrototypeProjec
     { key: "findings", label: t("confirmed"), value: <CountUp value={metrics.findings} />, aria: String(metrics.findings),
       sub: pick(language, `${open} open · ${model.summary.resolved} resolved`, `${open} مفتوحة · ${model.summary.resolved} معالجة`), view: "findings" },
     { key: "high", label: t("openHighSeverity"), value: <CountUp value={metrics.openHighSeverity} />, aria: String(metrics.openHighSeverity),
-      sub: pick(language, "HIGH or CRITICAL, unresolved", "عالية أو حرجة، غير معالجة"), view: "actions" },
+      sub: pick(language, "High or critical, still open", "عالية أو حرجة، ما زالت مفتوحة"), view: "actions" },
     { key: "verified", label: t("verifiedResolutionRate"), value: <><CountUp value={metrics.verifiedResolution.percent ?? 0} decimals={1} /><small>%</small></>,
       aria: pct(metrics.verifiedResolution), sub: `${metrics.verifiedResolution.numerator} / ${metrics.verifiedResolution.denominator}`, view: "recheck",
       ring: metrics.verifiedResolution, ringTone: "var(--chart-positive)" },
     { key: "coverage", label: t("conclusiveCoverage"), value: <><CountUp value={metrics.conclusiveCoverage.percent ?? 0} decimals={1} /><small>%</small></>,
       aria: pct(metrics.conclusiveCoverage), sub: `${metrics.conclusiveCoverage.numerator} / ${metrics.conclusiveCoverage.denominator}`, view: "coverage", ring: metrics.conclusiveCoverage },
     { key: "gaps", label: t("checksNeedEvidence"), value: <CountUp value={metrics.evidenceGaps} />, aria: String(metrics.evidenceGaps),
-      sub: pick(language, "denied, partial or unknown", "مرفوضة أو جزئية أو غير معروفة"), view: "coverage" },
+      sub: pick(language, "access denied or incomplete data", "وصول مرفوض أو بيانات ناقصة"), view: "coverage" },
     { key: "mttv", label: t("meanTimeToVerify"), value: hours === null ? "—" : <><CountUp value={hours} decimals={1} /><small>{t("hoursShort")}</small></>,
-      aria: hours === null ? t("notAvailable") : hours.toFixed(1) + " " + t("hours"), sub: pick(language, "detection → fresh PASS", "الاكتشاف ← PASS حديث"), view: "recheck" },
+      aria: hours === null ? t("notAvailable") : hours.toFixed(1) + " " + t("hours"), sub: pick(language, "from detection to a passing recheck", "من الاكتشاف حتى نجاح إعادة الفحص"), view: "recheck" },
   ];
   return <section className="kpi-row" aria-label={t("assuranceMetrics")}>
     {tiles.map((tile) => <button key={tile.key} className={"kpi kpi-" + tile.key} onClick={() => onNavigate(tile.view)}
