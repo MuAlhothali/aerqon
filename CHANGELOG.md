@@ -3,6 +3,17 @@
 All notable changes to AERQON. Versions follow [Semantic Versioning](https://semver.org/).
 Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIRONMENT / NOT CUSTOMER DATA / NO LIVE AWS**.
 
+## [Unreleased]
+
+### Changed
+
+- **The Assessment page is a dashboard.** Six KPI tiles (confirmed findings, open high severity, verified resolution, conclusive coverage, evidence gaps, mean time to verified resolution), an evaluation-results donut, baseline vs recheck bars, a remediation donut, a control matrix (every resource against every rule, switchable between baseline and recheck, failed cells open their finding), verification stages, the active remediation queue and findings by service. Every figure is computed from the projections. Charts carry text labels and counts, so no state is shown by color alone.
+- The assurance chain and the separate metrics panel are folded into the dashboard.
+
+### Security
+
+- `SECURITY.md` with a private reporting route, Dependabot for npm, pip, Docker and GitHub Actions, and CodeQL analysis for TypeScript, Python and workflows.
+
 ## [1.4.0] - 2026-12-11
 
 The first release with a second implementation language, computed metrics and container packaging. The version jumps from 0.1.3 to 1.4.0 to mark the scope of the change; it is not a production-readiness claim.
