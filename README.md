@@ -33,15 +33,15 @@ Production readiness and commercial demand are not validated.
 - Evidence validation copies only the approved envelope fields into a deeply frozen object. JSON data is bounded to depth 16, 128 keys per object, 256 array items, 10,000 characters per string, 5,000 values, and 100,000 total key/value characters per evidence object. Evaluation accepts at most 256 objects. Accessors, exotic objects, cycles, prototype-like keys, malformed booleans, and unexpected envelope fields are rejected.
 - Rule-required observations determine completeness; a caller-supplied `COMPLETE` flag alone cannot establish PASS. Explicit permission denial gives `ACCESS_DENIED`; generic unavailability gives `PARTIAL_EVIDENCE`. Malformed observations give `UNKNOWN`.
 - Each evaluation covers one assessment/account/region/service/resource. All relevant API observations are considered. Identical duplicate IDs are deduplicated; conflicting IDs or scalar observations produce uncertainty. Evidence/source IDs and evaluation IDs use deterministic ordering. No wall clock or randomness is used.
-- SG-001 accepts TCP names/numbers and intervals containing 22, including unrestricted IPv4 and IPv6 sources. Legacy `fromPort` without `toPort` explicitly denotes a single port. All-protocol ingress includes TCP. Unrecognized CIDR forms produce uncertainty. No attachment, reachability, or exploitation is inferred.
+- SG-001 accepts TCP names/numbers and intervals containing 22. A source is unrestricted when the combined CIDRs of the relevant ingress rules cover the whole IPv4 or IPv6 address space, so `0.0.0.0/0`, `::/0` and split ranges such as `0.0.0.0/1` + `128.0.0.0/1` all fail; host bits are masked to the network. SG-002 applies the same coverage test to all-protocol ingress. Legacy `fromPort` without `toPort` explicitly denotes a single port. All-protocol ingress includes TCP. Unrecognized CIDR forms produce uncertainty. No attachment, reachability, or exploitation is inferred. The completeness of the supplied ingress-rule set is not independently established.
 - S3-001 requires both a boolean `publicAccessBlockEnabled` from `GetPublicAccessBlock` and boolean `isPublic` from `GetBucketPolicyStatus`. Disabled PAB plus public policy fails; non-public policy with complete PAB evidence passes. Missing observations remain partial; enabled PAB plus public policy is treated conservatively as inconsistent/UNKNOWN. This is a simplified synthetic contract, not a complete AWS public-access model.
 - RDS findings describe public-access configuration only. Encryption rules require actual boolean observations, never truthy/falsy coercion.
 - `generateFinding(evaluation, evidence, now, context?)` replays the evaluation, checks evidence/source/resource/rule/version identity, and derives rule wording internally. Unsupported or altered proofs are rejected. `findingEligible` replaces the premature `findingCreated` flag.
-- `verifyResolution(finding, { evaluation, evidence }, verifiedAt)` requires a matching deterministic PASS and fresh observations. Naked booleans and customer reports cannot resolve findings. Phase 2.1 permits verification within the same assessment/resource lineage only; cross-assessment recheck association is intentionally deferred.
+- `verifyResolution(finding, { evaluation, evidence }, verifiedAt)` requires a matching deterministic PASS and fresh observations made strictly after the finding was last seen. Naked booleans and customer reports cannot resolve findings. Phase 2.1 permits verification within the same assessment/resource lineage only; cross-assessment recheck association is intentionally deferred.
 - Priority context is optional and caller-supplied from known assessment facts. Missing context is explicitly unavailable/neutral. The pure policy lives in `domain`; `application/prioritize.ts` retains a compatibility re-export. Actual comparators include stable string keys and return new sorted arrays. Bands remain an internal heuristic, not a validated risk score; no numeric score is exposed.
 - Each rule explicitly requires its service, resource type (`AWS::EC2::SecurityGroup`, `AWS::S3::Bucket`, or `AWS::RDS::DBInstance`), and required API observations together. An API name alone never establishes applicability. No matching observation yields `NOT_APPLICABLE`; malformed input and cross-assessment/mixed-resource guards retain their existing uncertainty states.
 - Canonical, deeply frozen `evidenceBindings` preserve each `evidenceId` → `sourceId` pair in stable ID order. Identical input duplicates are normalized. Compatibility ID arrays derive from these bindings, which also participate in evaluation identity. Finding and remediation verification replay and compare exact bindings; missing, additional, duplicate, or swapped proof bindings are rejected. These are local consistency checks, not cryptographic authentication of source claims.
-- All six rules are versioned **1.2.0** and frozen because the applicability contract changes every rule's semantics. Historical 1.0.0 and 1.1.0 evaluations are not migrated or silently accepted under current verification semantics.
+- Rules are versioned independently and frozen. S3-001, S3-002, RDS-001 and RDS-002 are **1.2.0**. SG-001 and SG-002 are **1.3.0** because split-range coverage changed their semantics. Historical evaluations under superseded versions are not migrated or silently accepted under current verification semantics.
 
 ## Architecture
 
@@ -77,7 +77,7 @@ Baseline observations: 9 September 2026. Fresh recheck: 10 September 2026. Dates
 | `northstar-demo-logs` / S3-002 | NOT_EVALUATED | NOT_EVALUATED | Explicitly excluded resource/control |
 | Incompatible resource/control pairs | NOT_APPLICABLE | NOT_APPLICABLE | No finding |
 
-There are six baseline findings: SG-001 also applies to the all-protocol group. Final workflow: one resolved, four open, one in progress. Optional cost-hygiene examples are not included. All six rules remain **v1.2.0**: SG-001, SG-002, S3-001, S3-002, RDS-001, RDS-002.
+There are six baseline findings: SG-001 also applies to the all-protocol group. Final workflow: one resolved, four open, one in progress. Optional cost-hygiene examples are not included. Rule versions: SG-001 and SG-002 **v1.3.0**; S3-001, S3-002, RDS-001 and RDS-002 **v1.2.0**.
 
 ## Product walkthrough
 
@@ -102,12 +102,20 @@ The interface uses semantic status text (not color alone), separate confidence t
 
 ## Tooling
 
-- Next.js 16.3.4, React 19.2.0, and TypeScript 5.9.3
+- Next.js 16.5.1, React 19.2.0, and TypeScript 5.9.3
 - ESLint 9.38.0
-- Vitest 4.0.7 with React Testing Library
+- Vitest 4.1.12 with React Testing Library
 - Playwright 1.56.1
 
-All direct dependencies are pinned exactly in `package.json`; `package-lock.json` records the resolved transitive tree.
+All direct dependencies are pinned exactly in `package.json`; `package-lock.json` records the resolved transitive tree. `npm audit` reports no known vulnerabilities in the locked tree.
+
+## Security headers
+
+`next.config.ts` sends a restrictive Content Security Policy (no off-origin loads, `frame-ancestors 'none'`, `object-src 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy` and `Cross-Origin-Opener-Policy`, and removes `X-Powered-By`. Inline scripts remain allowed because Next.js emits inline bootstrap scripts for static pages. An end-to-end test checks the headers and that the page raises no CSP violations.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests with read-only permissions and SHA-pinned actions: `npm ci`, `npm audit --audit-level=high`, typecheck, lint, unit tests, webpack build and the Playwright suite on Node.js 24.
 
 ## Commands
 
@@ -129,7 +137,7 @@ npm run test:e2e
 
 Run `npx playwright install chromium` once before the end-to-end test on a new machine.
 
-The verified E2E run uses Playwright Chromium against a known production `next start` server after a successful webpack build. The checked-in Playwright configuration uses port 3000 and may reuse an existing server; do not terminate an unrelated process occupying that port.
+The Playwright configuration starts the production `next start` server, so build first (`npm run build -- --webpack`). It uses port 3000 by default; set `E2E_PORT` to use another port. Outside CI it may reuse an existing server; do not terminate an unrelated process occupying that port.
 
 ### Local environment note
 

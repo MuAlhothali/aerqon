@@ -73,7 +73,7 @@ describe("reports share evidence and preserve uncertainty", () => {
     render(<ReportView model={model} kind="recheck" language="en" />);
     const comparison = screen.getByRole("region", { name: "Applicable control comparison" });
     expect(within(comparison).getByRole("row", { name: /northstar-demo-logs S3-001 v1.2.0 Pass Pass/ })).toBeInTheDocument();
-    expect(within(comparison).getByRole("row", { name: /sg-demo-admin SG-001 v1.2.0 Fail Pass/ })).toBeInTheDocument();
+    expect(within(comparison).getByRole("row", { name: /sg-demo-admin SG-001 v1.3.0 Fail Pass/ })).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "S3-001 northstar-demo-public-assets" })).getByText("Unable to verify")).toBeInTheDocument();
     const admin = screen.getByRole("region", { name: "SG-001 sg-demo-admin" });
     expect(within(admin).getByRole("heading", { name: "Evidence timeline" })).toBeInTheDocument();

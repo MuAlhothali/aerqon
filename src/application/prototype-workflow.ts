@@ -54,7 +54,7 @@ export function projectWorkflow(baseline: AssessmentProjection, current: Assessm
     const proof = currentEvaluation ? { evaluation: currentEvaluation, evidence: after } : undefined;
     const validCurrent = origin === "BASELINE" && proof && verifyRecheckEvidence(initial, proof, current.generatedAt);
     const finding = origin === "BASELINE" && proof ? verifyRecheck(initial, proof, current.generatedAt) : initial;
-    const evidenceFreshness = !after.length ? "MISSING" : after.every((item) => item.observedAt >= (origin === "BASELINE" ? original.lastSeenAt : baseline.generatedAt)) ? "FRESH" : "HISTORICAL";
+    const evidenceFreshness = !after.length ? "MISSING" : after.every((item) => item.observedAt > (origin === "BASELINE" ? original.lastSeenAt : baseline.generatedAt)) ? "FRESH" : "HISTORICAL";
     const verification = origin === "RECHECK" ? "NEW" : validCurrent && finding.remediationState === "RESOLVED" ? "VERIFIED_RESOLVED"
       : finding.remediationState === "REOPENED" ? "REOPENED"
         : validCurrent && currentEvaluation?.evaluationState === "FAIL" ? "STILL_OPEN" : "UNABLE_TO_VERIFY";

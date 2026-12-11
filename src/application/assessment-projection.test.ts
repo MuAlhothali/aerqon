@@ -16,7 +16,7 @@ describe("assessment read model", () => {
     expect(p.sourceManifest.map((item) => item.sourceId)).toEqual(["northstar-direct", "northstar-prowler", "northstar-security-hub"]);
     expect(p.ruleManifest).toHaveLength(6);
     for (const rule of p.ruleManifest) {
-      expect(rule.version).toBe("1.2.0");
+      expect(rule.version).toBe(rule.ruleId.startsWith("SG-") ? "1.3.0" : "1.2.0");
       expect(rule.requiredEvidence).toEqual(ruleDefinitions[rule.ruleId as keyof typeof ruleDefinitions].requiredEvidence);
       expect(rule.applicableResourceType).toBe(ruleDefinitions[rule.ruleId as keyof typeof ruleDefinitions].applicableResourceType);
     }

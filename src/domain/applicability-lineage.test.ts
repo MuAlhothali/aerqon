@@ -64,8 +64,8 @@ describe("rule applicability contract", () => {
   it.each(ids)("%s publishes the corrected version without accepting historical proof", (id) => {
     const evidence = inputs(id);
     const result = evaluateRule(id, evidence, context);
-    expect(result.ruleVersion).toBe("1.2.0");
-    for (const ruleVersion of ["1.0.0", "1.1.0"]) expect(verifyEvaluation({ ...result, ruleVersion }, evidence)).toBe(false);
+    expect(result.ruleVersion).toBe(id.startsWith("SG-") ? "1.3.0" : "1.2.0");
+    for (const ruleVersion of ["1.0.0", "1.1.0", ...(id.startsWith("SG-") ? ["1.2.0"] : [])]) expect(verifyEvaluation({ ...result, ruleVersion }, evidence)).toBe(false);
   });
 });
 

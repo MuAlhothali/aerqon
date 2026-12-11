@@ -94,6 +94,8 @@ describe("verified resolution", () => {
   it.each([
     { assessmentId: "other" }, { resourceId: "other-resource" }, { region: "eu-west-1" },
     { accountPlaceholder: "other-account" }, { observedAt: "2026-09-09T00:00:00.000Z" },
+    // Observed at the same instant the finding was last seen: not a fresh recheck.
+    { observedAt: time },
   ])("rejects mismatched lineage or stale observations: %j", (overrides) => {
     const open = finding();
     expect(verifyResolution(open, proof(overrides), recheckTime)).toBe(open);
@@ -148,7 +150,7 @@ describe("stable priorities and domain boundaries", () => {
     expect(lowConfidence.confidence).toBe("LOW");
   });
   it("keeps rule versions immutable and rejects superseded verification semantics", () => {
-    expect(ruleDefinitions["SG-001"].version).toBe("1.2.0");
+    expect(ruleDefinitions["SG-001"].version).toBe("1.3.0");
     expect(Object.isFrozen(ruleDefinitions["SG-001"])).toBe(true);
     const old: RuleEvaluation = { ...baseline, ruleVersion: "1.0.0" };
     expect(generateFinding(old, [original], time).kind).toBe("REJECTED");

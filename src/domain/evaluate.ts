@@ -35,42 +35,72 @@ function protocolNumber(value: unknown): number | undefined {
   return number <= 255 ? number : undefined;
 }
 
-// Phase 2 accepts standard IPv4/IPv6 CIDR notation. Unsupported spellings
-// produce uncertainty; they are never interpreted as a restricted source.
-function cidrState(value: unknown): "WORLD" | "RESTRICTED" | "INVALID" {
-  if (typeof value !== "string") return "INVALID";
+// Standard IPv4/IPv6 CIDR notation is parsed into an inclusive address
+// interval. Unsupported spellings produce uncertainty; they are never
+// interpreted as a restricted source.
+interface CidrRange { family: 4 | 6; start: bigint; end: bigint; }
+const familyBits = { 4: 32n, 6: 128n } as const;
+
+function cidrRange(value: unknown): CidrRange | undefined {
+  if (typeof value !== "string") return undefined;
   const parts = value.split("/");
-  if (parts.length !== 2 || !/^(0|[1-9]\d{0,2})$/.test(parts[1])) return "INVALID";
+  if (parts.length !== 2 || !/^(0|[1-9]\d{0,2})$/.test(parts[1])) return undefined;
   const [ip, prefixText] = parts;
-  const prefix = Number(prefixText);
+  const prefix = BigInt(prefixText);
+  let family: 4 | 6;
+  let address = 0n;
   if (ip.includes(".")) {
     const octets = ip.split(".");
-    if (octets.length !== 4 || prefix > 32 || !octets.every((v) => /^(0|[1-9]\d{0,2})$/.test(v) && Number(v) <= 255)) return "INVALID";
-    return prefix === 0 ? "WORLD" : "RESTRICTED";
+    if (octets.length !== 4 || prefix > 32n || !octets.every((v) => /^(0|[1-9]\d{0,2})$/.test(v) && Number(v) <= 255)) return undefined;
+    family = 4;
+    for (const octet of octets) address = (address << 8n) | BigInt(octet);
+  } else {
+    if (!ip.includes(":") || prefix > 128n || !/^[0-9a-fA-F:]+$/.test(ip)) return undefined;
+    const halves = ip.split("::");
+    if (halves.length > 2) return undefined;
+    const head = halves[0] === "" ? [] : halves[0].split(":");
+    const tail = halves.length === 2 && halves[1] !== "" ? halves[1].split(":") : [];
+    const groups = [...head, ...tail];
+    if (!groups.every((v) => /^[0-9a-fA-F]{1,4}$/.test(v))) return undefined;
+    if (halves.length === 1 ? groups.length !== 8 : groups.length >= 8) return undefined;
+    family = 6;
+    const expanded = [...head, ...Array(8 - groups.length).fill("0"), ...tail];
+    for (const group of expanded) address = (address << 16n) | BigInt("0x" + group);
   }
-  if (!ip.includes(":") || prefix > 128 || !/^[0-9a-fA-F:]+$/.test(ip)) return "INVALID";
-  const halves = ip.split("::");
-  if (halves.length > 2) return "INVALID";
-  const groups = halves.flatMap((half) => half === "" ? [] : half.split(":"));
-  if (!groups.every((v) => /^[0-9a-fA-F]{1,4}$/.test(v))) return "INVALID";
-  if (halves.length === 1 ? groups.length !== 8 : groups.length >= 8) return "INVALID";
-  return prefix === 0 ? "WORLD" : "RESTRICTED";
+  const hostBits = familyBits[family] - prefix;
+  const start = (address >> hostBits) << hostBits;
+  return { family, start, end: start + (1n << hostBits) - 1n };
 }
 
-function ingressCheck(ruleId: SupportedRuleId, fields: Readonly<Record<string, unknown>>): Check {
-  if (!Object.hasOwn(fields, "protocol") || !Object.hasOwn(fields, "cidr")) return "MISSING";
+// True only when the union of the supplied ranges covers an entire address
+// family. Split ranges such as 0.0.0.0/1 + 128.0.0.0/1 are still unrestricted.
+function coversAddressFamily(ranges: readonly CidrRange[]): boolean {
+  return ([4, 6] as const).some((family) => {
+    const sorted = ranges.filter((range) => range.family === family)
+      .sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+    let next = 0n;
+    for (const range of sorted) {
+      if (range.start > next) return false;
+      if (range.end + 1n > next) next = range.end + 1n;
+    }
+    return next === 1n << familyBits[family];
+  });
+}
+
+type IngressCheck = { kind: "INVALID" | "MISSING" | "IRRELEVANT" } | { kind: "RELEVANT"; range: CidrRange };
+function ingressCheck(ruleId: SupportedRuleId, fields: Readonly<Record<string, unknown>>): IngressCheck {
+  if (!Object.hasOwn(fields, "protocol") || !Object.hasOwn(fields, "cidr")) return { kind: "MISSING" };
   const protocol = protocolNumber(fields.protocol);
-  const cidr = cidrState(fields.cidr);
-  if (protocol === undefined || cidr === "INVALID") return "INVALID";
-  if (ruleId === "SG-002") return protocol === -1 && cidr === "WORLD" ? "VIOLATION" : "COMPLIANT";
-  if (protocol === -1) return cidr === "WORLD" ? "VIOLATION" : "COMPLIANT";
-  if (protocol !== 6) return "COMPLIANT";
-  if (!Object.hasOwn(fields, "fromPort")) return "MISSING";
+  const range = cidrRange(fields.cidr);
+  if (protocol === undefined || !range) return { kind: "INVALID" };
+  if (protocol === -1) return { kind: "RELEVANT", range };
+  if (ruleId === "SG-002" || protocol !== 6) return { kind: "IRRELEVANT" };
+  if (!Object.hasOwn(fields, "fromPort")) return { kind: "MISSING" };
   // Legacy Phase 2 single-port shape: fromPort with no toPort denotes one port.
   const from = fields.fromPort;
   const to = Object.hasOwn(fields, "toPort") ? fields.toPort : from;
-  if (typeof from !== "number" || typeof to !== "number" || !Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > 65535 || from > to) return "INVALID";
-  return from <= 22 && to >= 22 && cidr === "WORLD" ? "VIOLATION" : "COMPLIANT";
+  if (typeof from !== "number" || typeof to !== "number" || !Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > 65535 || from > to) return { kind: "INVALID" };
+  return from <= 22 && to >= 22 ? { kind: "RELEVANT", range } : { kind: "IRRELEVANT" };
 }
 
 export function evaluateRule(ruleId: SupportedRuleId, input: readonly unknown[], context: EvaluationContext): RuleEvaluation {
@@ -130,7 +160,9 @@ export function evaluateRule(ruleId: SupportedRuleId, input: readonly unknown[],
   let check: Check;
   if (ruleId === "SG-001" || ruleId === "SG-002") {
     const checks = evidence.map((item) => ingressCheck(ruleId, item.observedFields));
-    check = checks.includes("INVALID") ? "INVALID" : checks.includes("MISSING") ? "MISSING" : checks.includes("VIOLATION") ? "VIOLATION" : "COMPLIANT";
+    const ranges = checks.flatMap((item) => item.kind === "RELEVANT" ? [item.range] : []);
+    check = checks.some((item) => item.kind === "INVALID") ? "INVALID" : checks.some((item) => item.kind === "MISSING") ? "MISSING"
+      : coversAddressFamily(ranges) ? "VIOLATION" : "COMPLIANT";
   } else {
     // Scalar fields must agree across all observations of the same API.
     const boolean = (api: string, key: string): boolean | "MISSING" | "INVALID" => {

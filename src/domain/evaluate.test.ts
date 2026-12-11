@@ -12,6 +12,27 @@ describe("deterministic rule evaluation", () => {
     expect(run("SG-001").evaluationState).toBe("FAIL");
     expect(run("SG-001", { observedFields: { protocol: "tcp", fromPort: 22, cidr: "10.0.0.0/8" } }).evaluationState).toBe("PASS");
   });
+  it("treats split CIDRs that together cover an address family as unrestricted", () => {
+    const rules = (ruleId: "SG-001" | "SG-002", protocol: string, cidrs: string[]) => evaluateRule(ruleId, cidrs.map((cidr, index) =>
+      ruleEvidence(ruleId, { evidenceId: "split-" + index, observedFields: { protocol, fromPort: 22, toPort: 22, cidr } })), context).evaluationState;
+    expect(rules("SG-001", "tcp", ["0.0.0.0/1", "128.0.0.0/1"])).toBe("FAIL");
+    expect(rules("SG-001", "tcp", ["128.0.0.0/2", "0.0.0.0/1", "192.0.0.0/2"])).toBe("FAIL");
+    expect(rules("SG-001", "tcp", ["::/1", "8000::/1"])).toBe("FAIL");
+    expect(rules("SG-002", "-1", ["0.0.0.0/1", "128.0.0.0/1"])).toBe("FAIL");
+    // A gap of a single address keeps the source restricted.
+    expect(rules("SG-001", "tcp", ["0.0.0.0/1", "128.0.0.0/2", "192.0.0.0/3", "224.0.0.0/4"])).toBe("PASS");
+    expect(rules("SG-001", "tcp", ["0.0.0.0/1", "::/1"])).toBe("PASS");
+    // Host bits are masked to the network, never widened.
+    expect(rules("SG-001", "tcp", ["10.1.2.3/8"])).toBe("PASS");
+    expect(rules("SG-001", "tcp", ["255.255.255.255/0"])).toBe("FAIL");
+  });
+  it("only counts ranges that actually expose TCP/22 toward coverage", () => {
+    const ssh = ruleEvidence("SG-001", { evidenceId: "ssh", observedFields: { protocol: "tcp", fromPort: 22, toPort: 22, cidr: "0.0.0.0/1" } });
+    const https = ruleEvidence("SG-001", { evidenceId: "https", observedFields: { protocol: "tcp", fromPort: 443, toPort: 443, cidr: "128.0.0.0/1" } });
+    const all = ruleEvidence("SG-001", { evidenceId: "all", observedFields: { protocol: "-1", cidr: "128.0.0.0/1" } });
+    expect(evaluateRule("SG-001", [ssh, https], context).evaluationState).toBe("PASS");
+    expect(evaluateRule("SG-001", [ssh, all], context).evaluationState).toBe("FAIL");
+  });
   it("evaluates SG-002 unrestricted all protocols as FAIL", () => {
     expect(run("SG-002", { observedFields: { protocol: "-1", cidr: "0.0.0.0/0" } }).evaluationState).toBe("FAIL");
   });
