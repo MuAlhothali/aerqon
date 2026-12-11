@@ -13,6 +13,8 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 
 ### Added
 
+- **Saudi framework references.** Every rule is mapped to the Saudi references it produces technical evidence for: NCNICC-1:2025 (private sector, subcontrol level; 3 of 65 main controls touched), ECC-2:2024 and CCC-2:2024 (subdomain level, plus tenant control 2-7-T-1-1) and PDPL Article 19. A dashboard card shows per-framework and per-reference status for the baseline or the recheck (failure observed, evidence gap, no failure observed, not assessed). Findings list their references, and the CSV export gains a `frameworkReferences` column. The wording never says a control is met; AERQON does not certify compliance.
+- Python engine: `GET /v1/frameworks` and `POST /v1/frameworks/coverage`, with the catalog and eight coverage cases pinned in the parity contract.
 - **CSV export** of the control matrix for the selected snapshot. Every cell is quoted, and cells that start with `=`, `+`, `-`, `@`, tab or carriage return are prefixed so spreadsheet apps cannot run them as formulas (CSV injection).
 
 ### Security

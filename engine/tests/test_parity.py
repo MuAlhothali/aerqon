@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from aerqon_engine import compute_metrics, evaluate_rule
+from aerqon_engine import compute_metrics, evaluate_rule, framework_coverage
 
 CONTRACT = json.loads((Path(__file__).resolve().parents[2] / "contracts" / "parity" / "cases.json").read_text("utf-8"))
 
@@ -38,3 +38,16 @@ def test_rule_definitions_match_typescript() -> None:
     assert sorted(RULES) == sorted(expected)
     for rule_id, rule in expected.items():
         assert {**RULES[rule_id], "confidencePolicy": CONFIDENCE_POLICY, "references": list(REFERENCES)} == rule
+
+
+@pytest.mark.parametrize("case", CONTRACT["frameworkCoverage"], ids=lambda case: case["name"])
+def test_framework_coverage_matches_typescript(case: dict) -> None:
+    assert framework_coverage(case["evaluations"]) == case["expected"]
+
+
+def test_framework_catalog_matches_typescript() -> None:
+    from aerqon_engine.frameworks import FRAMEWORKS, REFERENCES, RULE_MAP
+    from aerqon_engine.rules import RULES
+
+    assert CONTRACT["frameworks"] == {"definitions": FRAMEWORKS, "references": REFERENCES, "ruleMap": RULE_MAP}
+    assert sorted(RULE_MAP) == sorted(RULES)
