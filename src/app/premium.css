@@ -158,3 +158,40 @@ kbd { font-family:var(--font-mono); font-size:11px; padding:2px 6px; border:1px 
 .palette-footer { margin:0; padding:10px 16px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); display:flex; gap:6px; align-items:center; }
 @media(max-width:800px) { .palette-trigger span { display:none; } .palette-trigger { margin-inline-end:8px; } }
 @media print { .assurance-metrics,.palette-trigger,.palette-backdrop { display:none!important; } }
+
+/* Assurance chain: the product's core sequence, drawn once on load. */
+.assurance-chain { margin:24px 0 8px; padding:26px 28px 28px; border-radius:var(--radius-panel); background:var(--nav-bg, #13233a); color:#e8eef5; position:relative; overflow:hidden; }
+.assurance-chain::before { content:""; position:absolute; inset:0; background:radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 55%); pointer-events:none; }
+.chain-heading { position:relative; display:flex; justify-content:space-between; align-items:baseline; gap:24px; flex-wrap:wrap; margin-bottom:26px; }
+.chain-heading h2 { font-size:1.375rem; font-weight:650; letter-spacing:-.015em; color:#fff; }
+.chain-heading p { color:#a9b8c8; font-size:var(--text-sm); max-width:52ch; }
+.chain-track { position:relative; list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; }
+.chain-track::before, .chain-track::after { content:""; position:absolute; top:19px; inset-inline:10% 10%; height:2px; border-radius:2px; }
+.chain-track::before { background:#ffffff26; }
+.chain-track::after { background:linear-gradient(to right, #7fd1c7, var(--chain-verify, #5ee0a8)); transform-origin:left center; animation:chain-draw 1.1s var(--ease-out, ease-out) .15s both; }
+[dir="rtl"] .chain-track::after { background:linear-gradient(to left, #7fd1c7, var(--chain-verify, #5ee0a8)); transform-origin:right center; }
+@keyframes chain-draw { from { transform:scaleX(0); } }
+.chain-stage { position:relative; display:grid; align-content:start; justify-items:center; text-align:center; gap:6px; padding-inline:10px; }
+.chain-node { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#1c3450; border:2px solid #7fd1c7; color:#cfeee9; font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; position:relative; z-index:1; margin-bottom:8px; animation:chain-node .35s var(--ease-out, ease-out) both; animation-delay:calc(.15s + var(--stage) * .2s); }
+@keyframes chain-node { from { opacity:0; transform:scale(.6); } }
+.chain-name { font-size:var(--text-sm); font-weight:650; color:#d7e2ee; }
+.chain-count { font-size:2.25rem; line-height:1; font-weight:650; color:#fff; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.chain-caption { font-size:12px; color:#a9b8c8; line-height:1.45; max-width:22ch; }
+.chain-verify .chain-node { background:#5ee0a8; border-color:#5ee0a8; color:#0d2a22; box-shadow:0 0 0 6px #5ee0a82e; }
+.chain-verify .chain-node svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.chain-verify .chain-count, .chain-verify .chain-name { color:#7af0bd; }
+@media(max-width:800px) {
+  .assurance-chain { padding:22px; }
+  .chain-track { grid-template-columns:1fr; gap:18px; }
+  .chain-track::before, .chain-track::after { top:20px; bottom:20px; inset-inline-start:19px; inset-inline-end:auto; width:2px; height:auto; }
+  .chain-track::after, [dir="rtl"] .chain-track::after { background:linear-gradient(to bottom, #7fd1c7, #5ee0a8); transform-origin:center top; animation-name:chain-draw-y; }
+  @keyframes chain-draw-y { from { transform:scaleY(0); } }
+  .chain-stage { grid-template-columns:40px auto 1fr; grid-template-areas:"node name count" "node caption caption"; justify-items:start; text-align:start; column-gap:14px; row-gap:2px; padding:0; }
+  .chain-node { grid-area:node; margin:0; }
+  .chain-name { grid-area:name; align-self:center; }
+  .chain-count { grid-area:count; font-size:1.5rem; justify-self:end; }
+  .chain-caption { grid-area:caption; max-width:none; }
+}
+@media print { .assurance-chain { display:none; } }
+.report-metrics .report-table th { text-align:start; font-weight:600; width:55%; }
+.report-metrics .report-table td { font-variant-numeric:tabular-nums; }

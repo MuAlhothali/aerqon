@@ -36,7 +36,7 @@ Evidence → validation → evaluation → prioritization → action → recheck
 | Exact evidence-to-source bindings, replay checks and same-assessment recheck | Implemented |
 | Assurance metrics computed from evidence and the verified workflow | Implemented |
 | Python evidence engine (CLI and HTTP service) pinned to the TypeScript domain by a parity contract | Implemented |
-| Console in English and Arabic, light and dark themes, Ctrl+K quick search, four printable reports | Implemented |
+| Console in English and Arabic, light and dark themes, assurance chain, Ctrl+K quick search, four printable reports with computed metrics | Implemented |
 | Docker Compose for the console and engine; CI for both languages and the images | Implemented |
 | Authenticated read-only AWS connector (IAM role, External ID, STS AssumeRole) | FUTURE / NOT IMPLEMENTED |
 | Accounts, tenancy, durable history, audit log, billing | FUTURE / NOT IMPLEMENTED |
@@ -46,6 +46,8 @@ Evidence → validation → evaluation → prioritization → action → recheck
 ![Synthetic SG-001 recheck showing baseline FAIL, fresh PASS, and verified RESOLVED](docs/images/sg-001-recheck.png)
 
 **Detection is not verification.** In the synthetic Northstar example, SG-001 resolves only after fresh compatible evidence supports PASS.
+
+![Assessment overview with the assurance chain: observe, evaluate, act, recheck, verify](docs/images/assurance-chain.png)
 
 ![Assurance metrics computed from the synthetic assessment](docs/images/assurance-metrics.png)
 
@@ -203,7 +205,7 @@ The interface uses semantic status text (not color alone), separate confidence t
 - Next.js 16.5.1, React 19.2.0, and TypeScript 5.9.3
 - ESLint 9.38.0
 - Vitest 4.1.12 with React Testing Library
-- Playwright 1.56.1
+- Playwright 1.66.0
 
 All direct dependencies are pinned exactly in `package.json`; `package-lock.json` records the resolved transitive tree. `npm audit` reports no known vulnerabilities in the locked tree.
 

@@ -4,6 +4,7 @@ import { EvaluationDistribution, RemediationDistribution } from "./distribution"
 import { findingTitle } from "./finding-detail";
 import { Meta, Section, Status, Technical } from "./primitives";
 import { AssuranceMetricsPanel } from "./assurance-metrics";
+import { AssuranceChain } from "./assurance-chain";
 import { workflowMetrics } from "../application/metrics";
 
 interface Props {
@@ -31,6 +32,7 @@ export function AssessmentOverview({ model, language, onFinding, onNavigate }: P
       <span><strong>{model.baseline.sourceManifest.length}</strong> {t("sources")}</span>
       <span><strong><bdi dir="ltr">{new Set(model.baseline.evidence.map((e) => e.region)).size} / {model.baseline.assessment.regions.length}</bdi></strong> {language === "ar" ? "مناطق مرصودة / ضمن النطاق" : "observed / scoped regions"}</span>
     </div>
+    <AssuranceChain model={model} language={language} />
     <div className="metric-row briefing-metrics">
       {([[model.details.length, "confirmed", "findings", "findings"], [unresolved, "activeWork", "actions", "actions"], [model.summary.resolved, "resolved", "recheck", "recheck"],
         [gaps.length, "checksNeedEvidence", "coverage", "coverage"]] as const).map(([count, label, caption, destination]) => <div className="metric" key={label}>

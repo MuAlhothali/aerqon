@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { AssessmentProjection } from "../application/assessment-projection";
 import { translate, type Language, type MessageKey } from "./i18n";
-import { Meta, Status, Technical } from "./primitives";
+import { Meta, Status, Technical, formatLimitations } from "./primitives";
 import type { FindingDetailProjection } from "../application/prototype-workflow";
 import { EvidenceDistribution } from "./distribution";
 
@@ -36,7 +36,7 @@ export function EvidenceExplorer({ projection, language, findings = [], onFindin
           })}</div>
           <details className="disclosure"><summary>{t("provenance")}</summary><dl className="inspector-ledger"><Meta label={t("evidenceId")}><Technical>{selected.evidenceId}</Technical></Meta><Meta label={t("source")}><Technical>{selected.sourceId}</Technical></Meta><Meta label={t("sourceRecord")}><Technical>{source?.sourceType}</Technical></Meta><Meta label={t("importer")}><Technical>{source?.importerVersion}</Technical></Meta><Meta label={t("expected")}><Technical>{selected.expectedFields.join(", ")}</Technical></Meta><Meta label={t("validation")}><Status value={selected.validationState} language={language} /></Meta></dl></details>
           <details className="disclosure"><summary>{t("viewRaw")}</summary><pre dir="ltr">{JSON.stringify(selected, null, 2)}</pre></details>
-          <div className="limitations"><h3>{t("limitations")}</h3><p>{selected.limitations.join(" ")}</p></div>
+          <div className="limitations"><h3>{t("limitations")}</h3><p>{formatLimitations(selected.limitations)}</p></div>
         </> : <p>{t("selectEvidence")}</p>}
       </section>
     </div>

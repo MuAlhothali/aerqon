@@ -26,3 +26,10 @@ const iconPaths: Record<string, string> = {
 export function ConsoleIcon({ name }: { name: string }) {
   return <svg className="console-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={iconPaths[name]} /></svg>;
 }
+
+// Sentences read as prose; classification labels (all caps) read as one label set.
+export function formatLimitations(items: readonly string[]): string {
+  const labels = items.filter((item) => item === item.toUpperCase());
+  const sentences = items.filter((item) => item !== item.toUpperCase());
+  return [...sentences, ...(labels.length ? [labels.join(" / ")] : [])].join(" ");
+}
