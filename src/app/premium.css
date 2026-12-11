@@ -267,3 +267,5 @@ kbd { font-family:var(--font-mono); font-size:11px; padding:2px 6px; border:1px 
 @media(prefers-reduced-motion:reduce) { .funnel-bar,.kpi-ring-fill { animation:none; transition:none; } }
 @media print { .kpi-row,.dash-grid-charts,.matrix-card { break-inside:avoid; } }
 @media(max-width:560px) { .matrix { min-width:460px; border-spacing:3px; } .matrix tbody th { max-width:118px; overflow:hidden; text-overflow:ellipsis; font-size:11px; padding-inline-end:6px; } .cell { height:30px; } .cell-mark { line-height:30px; font-size:13px; } }
+.matrix-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.export-button { padding:6px 12px; font-size:12.5px; }

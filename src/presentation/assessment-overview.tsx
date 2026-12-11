@@ -20,13 +20,13 @@ export function AssessmentOverview({ model, language, onFinding, onNavigate }: P
   const resources = new Set(model.baseline.evidence.map((item) => [item.accountPlaceholder, item.region, item.service, item.resourceType, item.resourceId].join("|"))).size;
   const context: [number | string, string][] = [
     [model.baseline.ruleManifest.length, ar ? "القواعد" : "Controls"], [resources, ar ? "الموارد" : "Resources"],
-    [model.baseline.evidence.length, ar ? "الملاحظات" : "Observations"], [model.baseline.sourceManifest.length, ar ? "المصادر" : "Sources"],
+    [model.baseline.evidence.length, ar ? "عمليات الرصد" : "Observations"], [model.baseline.sourceManifest.length, ar ? "المصادر" : "Sources"],
     [`${new Set(model.baseline.evidence.map((e) => e.region)).size} / ${model.baseline.assessment.regions.length}`, ar ? "المناطق" : "Regions"],
   ];
   return <div className="dashboard">
     <section className="dash-context" aria-label={t("overview")}>
       <div className="dash-context-title"><h2>{t("review")}</h2>
-        <span><Technical>{model.baseline.generatedAt.slice(0, 10)}</Technical> → <Technical>{model.current.generatedAt.slice(0, 10)}</Technical></span></div>
+        <span><bdi dir="ltr" className="technical">{model.baseline.generatedAt.slice(0, 10)} → {model.current.generatedAt.slice(0, 10)}</bdi></span></div>
       <dl className="dash-context-facts">{context.map(([value, label]) => <div key={label}><dt>{label}</dt><dd><bdi dir="ltr">{value}</bdi></dd></div>)}</dl>
     </section>
 

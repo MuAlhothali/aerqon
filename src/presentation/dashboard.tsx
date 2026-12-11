@@ -5,6 +5,7 @@ import type { AssessmentProjection } from "../application/assessment-projection"
 import { workflowMetrics, type Ratio } from "../application/metrics";
 import { evaluationStates, type EvaluationState, type RuleEvaluation } from "../domain/types";
 import { compareText } from "../domain/evaluate";
+import { evaluationsCsv } from "../application/export";
 import { CountUp } from "./count-up";
 import { evaluationTones } from "./distribution";
 import { translate, type Language, type MessageKey } from "./i18n";
@@ -108,7 +109,7 @@ const conclusiveOrder: EvaluationState[] = ["PASS", "FAIL", "PARTIAL_EVIDENCE", 
 export function EvaluationDonut({ projection, language }: { projection: AssessmentProjection; language: Language }) {
   const title = pick(language, "Evaluation results", "نتائج التقييم");
   return <Card title={title} aside={<span className="dash-hint">{pick(language, "applicable checks", "فحوص منطبقة")}</span>}>
-    <Donut title={title} centerLabel={pick(language, "checks", "فحص")}
+    <Donut title={title} centerLabel={pick(language, "checks", "فحوص")}
       segments={conclusiveOrder.map((key) => ({ key, label: translate(language, key), value: projection.coverage.counts[key], color: tone(key) }))} />
   </Card>;
 }
@@ -177,11 +178,11 @@ export function funnelStages(model: PrototypeProjection) {
   ];
 }
 const stageNames: Record<string, [string, string, string, string]> = {
-  observe: ["Observed", "observations", "الرصد", "ملاحظة"],
-  evaluate: ["Evaluated", "applicable checks", "التقييم", "فحص منطبق"],
-  act: ["Actioned", "findings with owners", "المعالجة", "ملاحظة لها مسؤول"],
-  recheck: ["Rechecked", "with fresh evidence", "إعادة الفحص", "بأدلة حديثة"],
-  verify: ["Verified", "resolved by PASS", "التحقق", "عولجت بدليل PASS"],
+  observe: ["Observed", "observations", "الرصد", "عمليات رصد"],
+  evaluate: ["Evaluated", "applicable checks", "التقييم", "فحوص منطبقة"],
+  act: ["Actioned", "findings with owners", "المعالجة", "ملاحظات لها مسؤول"],
+  recheck: ["Rechecked", "with fresh evidence", "إعادة الفحص", "أُعيد فحصها بأدلة حديثة"],
+  verify: ["Verified", "resolved by PASS", "التحقق", "تأكدت معالجتها بدليل PASS"],
 };
 export function VerificationFunnel({ model, language }: { model: PrototypeProjection; language: Language }) {
   const stages = funnelStages(model);
@@ -216,8 +217,18 @@ export function ControlMatrix({ model, language, onFinding }: { model: Prototype
   const resources = [...byResource.keys()].sort(compareText);
   const title = pick(language, "Control matrix", "مصفوفة القواعد");
   const detailFor = (evaluation: RuleEvaluation) => model.details.find((d) => d.finding.ruleId === evaluation.ruleId && d.finding.resourceId === evaluation.resource?.resourceId);
-  return <Card title={title} className="matrix-card" aside={<div className="segmented compact" role="group" aria-label={translate(language, "snapshot")}>
-    {(["baseline", "current"] as const).map((key) => <button key={key} aria-pressed={snapshot === key} onClick={() => setSnapshot(key)}>{key === "baseline" ? translate(language, "baseline") : pick(language, "Recheck", "إعادة التحقق")}</button>)}
+  function download() {
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + evaluationsCsv(projection)], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = `aerqon-${snapshot === "baseline" ? "baseline" : "recheck"}-evaluations.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+  return <Card title={title} className="matrix-card" aside={<div className="matrix-actions">
+    <div className="segmented compact" role="group" aria-label={translate(language, "snapshot")}>
+      {(["baseline", "current"] as const).map((key) => <button key={key} aria-pressed={snapshot === key} onClick={() => setSnapshot(key)}>{key === "baseline" ? translate(language, "baseline") : pick(language, "Recheck", "إعادة التحقق")}</button>)}
+    </div>
+    <button className="export-button" onClick={download}>{pick(language, "Export CSV", "تصدير CSV")}</button>
   </div>}>
     <div className="table-wrap matrix-wrap" role="region" aria-label={title} tabIndex={0}>
       <table className="matrix">

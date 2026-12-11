@@ -13,7 +13,7 @@ export const messages = {
   priority: ["Priority", "الأولوية"], severity: ["Severity", "الشدة"], confidence: ["Confidence", "درجة الثقة"], evaluation: ["Evaluation", "نتيجة التقييم"], remediation: ["Remediation", "حالة المعالجة"], owner: ["Owner", "المسؤول"],
   rule: ["Rule", "القاعدة"], version: ["Version", "الإصدار"], all: ["All", "الكل"], search: ["Search findings or resources", "ابحث عن ملاحظة أو مورد"], noResults: ["No findings match these filters.", "لا توجد ملاحظات مطابقة لهذه المرشحات."], clear: ["Clear filters", "مسح المرشحات"],
   viewAll: ["View all findings", "عرض جميع الملاحظات"], priorityActions: ["Prioritized action plan", "خطة المعالجة حسب الأولوية"], priorityIntro: ["Severity and confidence are separate. Missing business context stays neutral.", "الشدة ودرجة الثقة مستقلتان. السياق التجاري غير المتوفر لا يؤثر في الأولوية."],
-  overview: ["Assessment context", "سياق التقييم"], trigger: ["Trigger", "سبب التقييم"], scope: ["Scope", "النطاق"], regions: ["Regions", "المناطق"], date: ["Assessment date", "تاريخ التقييم"], reviewer: ["Reviewer", "المراجع"],
+  overview: ["Assessment context", "سياق التقييم"], trigger: ["Trigger", "سبب التقييم"], scope: ["Scope", "النطاق"], regions: ["Regions", "المناطق"], date: ["Assessment date", "تاريخ التقييم"], reviewer: ["Reviewer", "المُراجِع"],
   scopedesc: ["EC2 security groups, S3 buckets and RDS instances. Six versioned configuration controls.", "مجموعات أمان EC2 وحاويات S3 ومثيلات RDS. ست قواعد لإعدادات الأمان بإصدارات محددة."],
   limitations: ["Limitations & remaining unknowns", "القيود وما لم يتم التحقق منه"], limitationSummary: ["Configuration evidence is not proof of end-to-end reachability. Coverage is not a security score or a certification.", "أدلة الإعدادات لا تثبت قابلية الوصول الفعلية. التغطية ليست درجة أمان أو شهادة امتثال."],
   excluded: ["Outside this assessment: IAM, Kubernetes, other cloud providers, workload attachment and end-to-end reachability.", "خارج نطاق التقييم: IAM وKubernetes ومزوّدو السحابة الآخرون وارتباط أحمال العمل وقابلية الوصول الفعلية."],
@@ -48,7 +48,7 @@ export const messages = {
   briefing: ["Security review briefing", "ملخص المراجعة الأمنية"], activeWork: ["Active remediation", "المعالجة الجارية"], verifiedOutcomes: ["Verified outcomes", "نتائج متحقق منها"],
   activeWorkNote: ["Open work, ordered by the domain priority policy. Verified closures are shown separately.", "الإجراءات المتبقية مرتبة وفق سياسة الأولوية. تُعرض المعالجات المتحقق منها بصورة مستقلة."],
   followUp: ["Evidence follow-up", "استكمال الأدلة"], checksNeedEvidence: ["Checks needing evidence", "قواعد تحتاج إلى أدلة"], checkCountNote: ["Control evaluations, not additional findings", "تقييمات قواعد، وليست ملاحظات أمنية إضافية"],
-  asOf: ["Verification snapshot", "نسخة التحقق"], observations: ["observations", "ملاحظة أدلة"], observedResources: ["Observed resources", "الموارد المرصودة"], controls: ["Controls", "القواعد"],
+  asOf: ["Verification snapshot", "نسخة التحقق"], observations: ["observations", "عمليات رصد"], observedResources: ["Observed resources", "الموارد المرصودة"], controls: ["Controls", "القواعد"],
   viewVerification: ["View verification", "عرض سجل التحقق"], reviewEvidence: ["Review evidence gaps", "مراجعة نقص الأدلة"], noVerified: ["No verified closures in this snapshot.", "لا توجد معالجات متحقق منها في هذه النسخة."],
   sourceRecord: ["Source record", "سجل المصدر"], normalized: ["Normalized observation", "الملاحظة الموحّدة"], inspector: ["Evidence inspector", "فاحص الأدلة"], selectEvidence: ["Select an observation to inspect its facts and lineage.", "اختر ملاحظة لفحص حقائقها وترابط مصادرها."],
   searchEvidence: ["Search resource, API or source", "ابحث بالمورد أو الواجهة أو المصدر"], allSources: ["All sources", "جميع المصادر"], fields: ["Field", "الحقل"], observedValue: ["Observed value", "القيمة المرصودة"], noFields: ["No fields were retrieved.", "لم تُسترجع أي حقول."],
@@ -64,7 +64,7 @@ export const messages = {
   meanTimeToVerify: ["Mean time to verified resolution", "متوسط زمن التحقق من المعالجة"], meanTimeNote: ["from detection to fresh PASS evidence", "من الاكتشاف حتى ظهور دليل PASS حديث"],
   hours: ["hours", "ساعة"], hoursShort: ["h", " س"], notAvailable: ["Not available", "غير متاح"],
   applicableEvaluations: ["Applicable evaluations", "التقييمات المنطبقة"], openHighSeverity: ["Open high-severity findings", "ملاحظات عالية الشدة مفتوحة"],
-  metricsDisclaimer: ["Derived from this synthetic assessment's evaluations and verified workflow. Not a posture score, benchmark or customer result. The Python engine computes identical values.", "مشتقة من تقييمات هذا التقييم الاصطناعي وسير التحقق فيه. ليست درجة أمان أو مقارنة معيارية أو نتيجة عميل. يحسب محرك بايثون القيم نفسها."],
+  metricsDisclaimer: ["Derived from this synthetic assessment's evaluations and verified workflow. Not a posture score, benchmark or customer result. The Python engine computes identical values.", "مشتقة من نتائج هذا التقييم الاصطناعي وسير التحقق فيه. ليست درجة أمان أو مقارنة معيارية أو نتيجة عميل. يحسب محرك بايثون القيم نفسها."],
   quickSearch: ["Quick search", "بحث سريع"], quickSearchHint: ["Jump to a page or finding", "انتقل إلى صفحة أو ملاحظة"], pages: ["Pages", "الصفحات"], noMatches: ["No matches", "لا توجد نتائج"],
 } as const;
 export type MessageKey = keyof typeof messages;
