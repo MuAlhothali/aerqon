@@ -1,4 +1,4 @@
-﻿# AERQON | عريكون
+﻿# AERQON | أريكون
 
 Cloud security evidence and remediation assurance for small SaaS teams using AWS.
 
