@@ -2,7 +2,8 @@ import type { FindingDetailProjection, PrototypeProjection } from "../applicatio
 import type { EvidenceObject, RuleEvaluation } from "../domain/types";
 import { findingTitle } from "./finding-detail";
 import { ruleArabic, ruleQuestions, translate, type Language, type MessageKey } from "./i18n";
-import { Meta, Status, Technical } from "./primitives";
+import { Meta, Status, Technical, formatLimitations } from "./primitives";
+import { workflowMetrics, type Ratio } from "../application/metrics";
 
 export type ReportKind = "executive" | "technical" | "package" | "recheck";
 const copy = {
@@ -97,7 +98,7 @@ function FindingRecord({ detail: d, kind, language, index }: { detail: FindingDe
       <h5>{t("timeline")}</h5><ol className="report-timeline">{d.timeline.map((event) => <li key={event.eventId}><Technical>{event.eventAt} · {event.eventType}</Technical><p dir="ltr">{event.description}</p></li>)}</ol></div>}
     {kind !== "executive" && <><ExactIdentifier label={text(language, "findingId")} value={d.finding.findingId} />
       <div className="report-proof-grid"><EvaluationRecord evaluation={d.baselineEvaluation} evidence={d.baselineEvidence} language={language} snapshot="baseline" /><EvaluationRecord evaluation={d.currentEvaluation} evidence={d.currentEvidence} language={language} snapshot="current" /></div></>}
-    <p className="report-limitation"><strong>{t("limitations")}: </strong>{language === "ar" ? localized?.limitation : d.finding.limitations.join(" ")}</p>
+    <p className="report-limitation"><strong>{t("limitations")}: </strong>{language === "ar" ? localized?.limitation : formatLimitations(d.finding.limitations)}</p>
   </section>;
 }
 
@@ -119,7 +120,7 @@ function SourceAndEvidenceRegister({ model, language }: { model: PrototypeProjec
           <dl className="report-fields"><Meta label={t("region")}><Technical>{observation.region}</Technical></Meta><Meta label={t("completeness")}>{t(observation.completeness)}</Meta>
             <Meta label={t("retrieval")}>{t(observation.retrievalState)}</Meta><Meta label={t("validation")}>{t(observation.validationState)}</Meta></dl>
           <p><strong>{t("expected")}: </strong><Technical>{observation.expectedFields.join(" · ")}</Technical></p><pre dir="ltr">{JSON.stringify(observation.observedFields, null, 2)}</pre>
-          {observation.limitations.length > 0 && <p className="report-limitation" dir="ltr">{observation.limitations.join(" ")}</p>}
+          {observation.limitations.length > 0 && <p className="report-limitation" dir="ltr">{formatLimitations(observation.limitations)}</p>}
         </section>)}
       </section>)}
     </section></>;
@@ -149,10 +150,27 @@ export function ReportView({ model, kind, language }: { model: PrototypeProjecti
     <dl className="metadata-grid"><Meta label={text(language, "assessmentId")}><Technical>{model.baseline.assessment.assessmentId}</Technical></Meta><Meta label={t("generated")}><Technical>{report.generatedAt}</Technical></Meta>
       <Meta label={t("baseline")}><Technical>{model.baseline.generatedAt}</Technical></Meta><Meta label={t("scope")}>{t("scopedesc")}</Meta></dl>
     <div className="report-summary"><div><strong>{findings.length}</strong><span>{text(language, "records")}</span></div><div><strong>{model.summary.resolved}</strong><span>{t("resolved")}</span></div><div><strong>{model.summary.open + model.summary.inProgress + model.summary.reopened}</strong><span>{t("pending")}</span></div></div>
+    {(kind === "executive" || kind === "recheck") && <ReportMetrics model={model} language={language} />}
     <p className="report-note">{t("resolutionNote")}</p><section className="report-section"><h3 className="report-section-title">{text(language, register[kind])}</h3>
       {findings.map((detail, index) => <FindingRecord key={detail.finding.findingId} detail={detail} kind={kind} language={language} index={index} />)}</section>
     <CoverageLedger model={model} language={language} />{(kind === "technical" || kind === "recheck") && <ComparisonRegister model={model} language={language} />}
     {kind === "package" && <SourceAndEvidenceRegister model={model} language={language} />}
     <footer className="report-footer"><p>{t("limitationSummary")}</p><p>{t("excluded")}</p><strong>DEMO DATA · SYNTHETIC ENVIRONMENT · NOT CUSTOMER DATA</strong></footer>
   </article>;
+}
+
+// Computed assurance metrics for the printable report (src/application/metrics.ts).
+function ReportMetrics({ model, language }: { model: PrototypeProjection; language: Language }) {
+  const t = (key: MessageKey) => translate(language, key);
+  const metrics = workflowMetrics(model);
+  const percent = (ratio: Ratio) => ratio.percent === null ? "—" : ratio.percent.toFixed(1) + "%";
+  const rows: [MessageKey, string, string][] = [
+    ["conclusiveCoverage", percent(metrics.conclusiveCoverage), metrics.conclusiveCoverage.numerator + " / " + metrics.conclusiveCoverage.denominator],
+    ["verifiedResolutionRate", percent(metrics.verifiedResolution), metrics.verifiedResolution.numerator + " / " + metrics.verifiedResolution.denominator],
+    ["freshRecheck", percent(metrics.freshRecheckEvidence), metrics.freshRecheckEvidence.numerator + " / " + metrics.freshRecheckEvidence.denominator],
+    ["meanTimeToVerify", metrics.meanHoursToVerifiedResolution === null ? "—" : metrics.meanHoursToVerifiedResolution.toFixed(1) + " " + t("hours"), ""],
+  ];
+  return <section className="report-section report-metrics"><h3 className="report-section-title">{t("assuranceMetrics")}</h3>
+    <table className="report-table"><tbody>{rows.map(([label, value, fraction]) => <tr key={label}><th scope="row">{t(label)}</th><td><bdi dir="ltr">{value}</bdi></td><td><bdi dir="ltr">{fraction}</bdi></td></tr>)}</tbody></table>
+    <p className="report-note">{t("metricsDisclaimer")}</p></section>;
 }

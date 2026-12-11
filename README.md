@@ -1,47 +1,144 @@
-﻿# AERQON
+﻿# AERQON | عريكون
 
 Cloud security evidence and remediation assurance for small SaaS teams using AWS.
 
-## Current prototype
+**DEMO DATA / SYNTHETIC ENVIRONMENT / NOT CUSTOMER DATA / NO LIVE AWS**
 
-**Local synthetic product prototype**, built on the Phase 2.1.1 hardening baseline (`3d4d349`).
+AERQON turns supplied cloud configuration observations into an explainable remediation plan and verifies fixes only with fresh, matching evidence. Detection is not verification: a reported fix alone never resolves a finding.
 
-Evidence → validation → evaluation → prioritization → action → verification → Evidence Package. AERQON turns supplied configuration observations into an explainable remediation plan and verifies matching fresh evidence. It is not another connected scanner. Commercial demand and production readiness are not validated.
+**Current release: [v1.4.0](https://github.com/MuAlhothali/aerqon/releases/tag/v1.4.0)** · [Changelog](CHANGELOG.md)
 
-The Northstar SaaS demonstration includes three source adapters, bounded runtime validation, deterministic evaluations, coverage, findings, owner/action assignments, baseline/current evidence, verified remediation, and four printable reports. All data is **DEMO DATA**, a **SYNTHETIC ENVIRONMENT**, **NOT CUSTOMER DATA**, and **NO LIVE AWS**. Those labels remain visible in the console and reports.
+It is a **local synthetic prototype**. It is not another connected scanner. Commercial demand, customer adoption and production readiness are not validated.
 
-**NO LIVE AWS** access, AI, database, authentication, billing, automatic remediation, and continuous monitoring are not implemented.
+---
+
+## Contents
+
+1. [What is implemented](#what-is-implemented)
+2. [See the prototype](#see-the-prototype)
+3. [Tech stack](#tech-stack)
+4. [Repository structure](#repository-structure)
+5. [Quick start with Docker](#quick-start-with-docker)
+6. [Local development](#commands)
+7. [Assurance metrics](#assurance-metrics)
+8. [Two languages, one contract](#two-languages-one-contract)
+9. [Domain hardening contract](#domain-hardening-contract)
+10. [Prototype limitations](#prototype-limitations)
+
+---
+
+## What is implemented
+
+Evidence → validation → evaluation → prioritization → action → recheck → verification → evidence package.
+
+| Capability | Status |
+| --- | --- |
+| Three synthetic source adapters (direct AWS format, Security Hub format, Prowler format) | Implemented |
+| Six versioned configuration rules with seven distinct evaluation states | Implemented |
+| Exact evidence-to-source bindings, replay checks and same-assessment recheck | Implemented |
+| Assurance metrics computed from evidence and the verified workflow | Implemented |
+| Python evidence engine (CLI and HTTP service) pinned to the TypeScript domain by a parity contract | Implemented |
+| Console in English and Arabic, light and dark themes, assurance chain, Ctrl+K quick search, four printable reports with computed metrics | Implemented |
+| Docker Compose for the console and engine; CI for both languages and the images | Implemented |
+| Authenticated read-only AWS connector (IAM role, External ID, STS AssumeRole) | FUTURE / NOT IMPLEMENTED |
+| Accounts, tenancy, durable history, audit log, billing | FUTURE / NOT IMPLEMENTED |
 
 ## See the prototype
 
 ![Synthetic SG-001 recheck showing baseline FAIL, fresh PASS, and verified RESOLVED](docs/images/sg-001-recheck.png)
 
-**Detection is not verification.** In the synthetic Northstar example, SG-001 resolves only after fresh compatible evidence supports PASS. A reported fix alone cannot resolve a finding.
+**Detection is not verification.** In the synthetic Northstar example, SG-001 resolves only after fresh compatible evidence supports PASS.
 
-**DEMO DATA / SYNTHETIC ENVIRONMENT / NOT CUSTOMER DATA / NO LIVE AWS**
+![Assessment overview with the assurance chain: observe, evaluate, act, recheck, verify](docs/images/assurance-chain.png)
 
-Production readiness and commercial demand are not validated.
+![Assurance metrics computed from the synthetic assessment](docs/images/assurance-metrics.png)
 
-[Follow the product walkthrough](#product-walkthrough) · [Run locally](#commands)
+![Arabic quick search (Ctrl+K) filtering findings](docs/images/quick-search-ar.png)
 
-## Public demo and validation guide
+[Follow the product walkthrough](#product-walkthrough) · [Run locally](#commands) · [Public demo and validation guide](docs/public-demo-and-validation.md)
 
-- [Public demo and validation guide](docs/public-demo-and-validation.md): a three-minute demo walkthrough and customer discovery pack for validating whether remediation evidence is a real customer problem.
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Console | Next.js 16, React 19, TypeScript 5.9 |
+| Domain (reference) | TypeScript, pure functions, no runtime dependencies |
+| Evidence engine | Python 3.11+, standard library core, FastAPI service, `aerqon-engine` CLI |
+| Tests | Vitest and Testing Library, Playwright, pytest |
+| Quality gates | ESLint, `tsc --noEmit`, ruff, mypy (strict), `npm audit` |
+| Deployment | Docker Compose (non-root, read-only containers), GitHub Actions |
+
+## Repository structure
+
+```
+aerqon/
+├── src/
+│   ├── domain/            Rules, evaluation, findings, priority, remediation verification
+│   ├── schemas/           Bounded JSON copying and evidence/source validation
+│   ├── infrastructure/    Synthetic-format source adapters
+│   ├── application/       Pipeline, workflow, projections, assurance metrics
+│   ├── demo/              Northstar synthetic fixtures and composition root
+│   ├── presentation/      Console, finding detail, reports, metrics panel, quick search
+│   └── app/               Next.js page, layout and styles
+├── engine/                Python evidence engine (see engine/README.md)
+│   ├── src/aerqon_engine/ jsonsafe, evidence, rules, evaluate, metrics, api, cli
+│   └── tests/             Parity, engine, API and CLI tests
+├── contracts/parity/      cases.json: the cross-language contract
+├── e2e/                   Playwright journeys
+├── test/                  Shared fixtures and the parity corpus builder
+├── Dockerfile             Console image
+├── docker-compose.yml     Console + engine
+└── .github/workflows/     CI
+```
+
+## Quick start with Docker
+
+```bash
+docker compose up --build
+```
+
+- Console: http://127.0.0.1:3000
+- Engine: http://127.0.0.1:8000/health
+
+Both containers run as non-root users with read-only file systems and no Linux capabilities, and they listen on localhost only.
+
+## Assurance metrics
+
+The Assessment page shows figures computed from the evaluations and the verified workflow (`src/application/metrics.ts`), never typed in. For the synthetic Northstar assessment:
+
+| Metric | Value | Definition |
+| --- | --- | --- |
+| Conclusive coverage | 86.7% (13 / 15) | In-scope applicable checks that reached PASS or FAIL |
+| Verified resolution | 16.7% (1 / 6) | Findings closed by fresh PASS evidence |
+| Fresh recheck evidence | 100% (6 / 6) | Baseline findings rechecked with new observations |
+| Mean time to verified resolution | 24.0 h | Detection to fresh PASS evidence |
+| Open high-severity findings | 5 | Unresolved HIGH or CRITICAL findings |
+
+These describe one synthetic assessment. They are not a posture score, benchmark, compliance percentage or customer result.
+
+## Two languages, one contract
+
+The console's domain is TypeScript; the evidence engine is Python, so the same rules can run as a service, a CLI or in data pipelines. Two implementations of a security decision are only safe if they cannot drift apart, so both are pinned to `contracts/parity/cases.json`:
+
+- `src/application/parity-contract.test.ts` regenerates the contract from the TypeScript domain and fails if the committed file is stale. Update it with `UPDATE_PARITY=1 npx vitest run src/application/parity-contract.test.ts`.
+- `engine/tests/test_parity.py` requires Python to reproduce every case exactly, including deterministic evaluation IDs, the rule definitions and the metrics.
+
+The contract holds 428 evaluation cases: hostile input, CIDR edge cases (including a one-address gap), every evaluation state, and the full Northstar baseline and recheck.
 
 ## Domain hardening contract
 
 - Evidence validation copies only the approved envelope fields into a deeply frozen object. JSON data is bounded to depth 16, 128 keys per object, 256 array items, 10,000 characters per string, 5,000 values, and 100,000 total key/value characters per evidence object. Evaluation accepts at most 256 objects. Accessors, exotic objects, cycles, prototype-like keys, malformed booleans, and unexpected envelope fields are rejected.
 - Rule-required observations determine completeness; a caller-supplied `COMPLETE` flag alone cannot establish PASS. Explicit permission denial gives `ACCESS_DENIED`; generic unavailability gives `PARTIAL_EVIDENCE`. Malformed observations give `UNKNOWN`.
 - Each evaluation covers one assessment/account/region/service/resource. All relevant API observations are considered. Identical duplicate IDs are deduplicated; conflicting IDs or scalar observations produce uncertainty. Evidence/source IDs and evaluation IDs use deterministic ordering. No wall clock or randomness is used.
-- SG-001 accepts TCP names/numbers and intervals containing 22, including unrestricted IPv4 and IPv6 sources. Legacy `fromPort` without `toPort` explicitly denotes a single port. All-protocol ingress includes TCP. Unrecognized CIDR forms produce uncertainty. No attachment, reachability, or exploitation is inferred.
+- SG-001 accepts TCP names/numbers and intervals containing 22. A source is unrestricted when the combined CIDRs of the relevant ingress rules cover the whole IPv4 or IPv6 address space, so `0.0.0.0/0`, `::/0` and split ranges such as `0.0.0.0/1` + `128.0.0.0/1` all fail; host bits are masked to the network. SG-002 applies the same coverage test to all-protocol ingress. Legacy `fromPort` without `toPort` explicitly denotes a single port. All-protocol ingress includes TCP. Unrecognized CIDR forms produce uncertainty. No attachment, reachability, or exploitation is inferred. The completeness of the supplied ingress-rule set is not independently established.
 - S3-001 requires both a boolean `publicAccessBlockEnabled` from `GetPublicAccessBlock` and boolean `isPublic` from `GetBucketPolicyStatus`. Disabled PAB plus public policy fails; non-public policy with complete PAB evidence passes. Missing observations remain partial; enabled PAB plus public policy is treated conservatively as inconsistent/UNKNOWN. This is a simplified synthetic contract, not a complete AWS public-access model.
 - RDS findings describe public-access configuration only. Encryption rules require actual boolean observations, never truthy/falsy coercion.
 - `generateFinding(evaluation, evidence, now, context?)` replays the evaluation, checks evidence/source/resource/rule/version identity, and derives rule wording internally. Unsupported or altered proofs are rejected. `findingEligible` replaces the premature `findingCreated` flag.
-- `verifyResolution(finding, { evaluation, evidence }, verifiedAt)` requires a matching deterministic PASS and fresh observations. Naked booleans and customer reports cannot resolve findings. Phase 2.1 permits verification within the same assessment/resource lineage only; cross-assessment recheck association is intentionally deferred.
+- `verifyResolution(finding, { evaluation, evidence }, verifiedAt)` requires a matching deterministic PASS and fresh observations made strictly after the finding was last seen. Naked booleans and customer reports cannot resolve findings. Phase 2.1 permits verification within the same assessment/resource lineage only; cross-assessment recheck association is intentionally deferred.
 - Priority context is optional and caller-supplied from known assessment facts. Missing context is explicitly unavailable/neutral. The pure policy lives in `domain`; `application/prioritize.ts` retains a compatibility re-export. Actual comparators include stable string keys and return new sorted arrays. Bands remain an internal heuristic, not a validated risk score; no numeric score is exposed.
 - Each rule explicitly requires its service, resource type (`AWS::EC2::SecurityGroup`, `AWS::S3::Bucket`, or `AWS::RDS::DBInstance`), and required API observations together. An API name alone never establishes applicability. No matching observation yields `NOT_APPLICABLE`; malformed input and cross-assessment/mixed-resource guards retain their existing uncertainty states.
 - Canonical, deeply frozen `evidenceBindings` preserve each `evidenceId` → `sourceId` pair in stable ID order. Identical input duplicates are normalized. Compatibility ID arrays derive from these bindings, which also participate in evaluation identity. Finding and remediation verification replay and compare exact bindings; missing, additional, duplicate, or swapped proof bindings are rejected. These are local consistency checks, not cryptographic authentication of source claims.
-- All six rules are versioned **1.2.0** and frozen because the applicability contract changes every rule's semantics. Historical 1.0.0 and 1.1.0 evaluations are not migrated or silently accepted under current verification semantics.
+- Rules are versioned independently and frozen. S3-001, S3-002, RDS-001 and RDS-002 are **1.2.0**. SG-001 and SG-002 are **1.3.0** because split-range coverage changed their semantics. Historical evaluations under superseded versions are not migrated or silently accepted under current verification semantics.
 
 ## Architecture
 
@@ -54,6 +151,9 @@ Production readiness and commercial demand are not validated.
 | `src/demo` | Composition root and deterministic source factories; baseline and fresh same-assessment snapshots |
 | `src/presentation` | Shared console, finding detail, reports, semantic English/Arabic messages and browser preferences |
 | `src/app` | Next.js server page builds projections; interactive console consumes serializable data without evaluating rules |
+| `src/application/metrics.ts` | Assurance metrics derived from evaluations and verified workflow outcomes |
+| `engine/` | Python evidence engine: same rules and metrics as a CLI and stateless HTTP service |
+| `contracts/parity` | Cross-language contract that pins the Python engine to the TypeScript domain |
 
 The pipeline rejects unsafe envelopes and undeclared/cross-assessment sources. Invalid observations or conflicting evidence IDs yield an `INCOMPLETE` projection: valid observations remain inspectable, but **all conclusions are withheld** to avoid falsely passing after dropping malformed evidence. Canonical evidence identity includes assessment, source, original observation ID and observation time. Baseline and recheck evidence cannot overwrite one another.
 
@@ -77,7 +177,7 @@ Baseline observations: 9 September 2026. Fresh recheck: 10 September 2026. Dates
 | `northstar-demo-logs` / S3-002 | NOT_EVALUATED | NOT_EVALUATED | Explicitly excluded resource/control |
 | Incompatible resource/control pairs | NOT_APPLICABLE | NOT_APPLICABLE | No finding |
 
-There are six baseline findings: SG-001 also applies to the all-protocol group. Final workflow: one resolved, four open, one in progress. Optional cost-hygiene examples are not included. All six rules remain **v1.2.0**: SG-001, SG-002, S3-001, S3-002, RDS-001, RDS-002.
+There are six baseline findings: SG-001 also applies to the all-protocol group. Final workflow: one resolved, four open, one in progress. Optional cost-hygiene examples are not included. Rule versions: SG-001 and SG-002 **v1.3.0**; S3-001, S3-002, RDS-001 and RDS-002 **v1.2.0**.
 
 ## Product walkthrough
 
@@ -99,15 +199,25 @@ The interface uses semantic status text (not color alone), separate confidence t
 - Priority bands are transparent heuristics, not validated risk scores. No revenue, customer validation or savings claims.
 - Reports are printable HTML, not signed attestations. Arabic translates product copy and control explanations; identifiers, source payloads, team names and technical policy diagnostics retain their original language.
 - No AWS SDK/connectivity, IAM deployment, database, authentication, multi-tenancy, billing, AI/LLM, automatic remediation, customer data or external telemetry integration.
+- The Python engine HTTP service is stateless and unauthenticated; it is for local use only. Authentication is FUTURE / NOT IMPLEMENTED.
+- Assurance metrics describe the synthetic Northstar assessment only.
 
 ## Tooling
 
-- Next.js 16.3.4, React 19.2.0, and TypeScript 5.9.3
+- Next.js 16.5.1, React 19.2.0, and TypeScript 5.9.3
 - ESLint 9.38.0
-- Vitest 4.0.7 with React Testing Library
-- Playwright 1.56.1
+- Vitest 4.1.12 with React Testing Library
+- Playwright 1.66.0
 
-All direct dependencies are pinned exactly in `package.json`; `package-lock.json` records the resolved transitive tree.
+All direct dependencies are pinned exactly in `package.json`; `package-lock.json` records the resolved transitive tree. `npm audit` reports no known vulnerabilities in the locked tree.
+
+## Security headers
+
+`next.config.ts` sends a restrictive Content Security Policy (no off-origin loads, `frame-ancestors 'none'`, `object-src 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy` and `Cross-Origin-Opener-Policy`, and removes `X-Powered-By`. Inline scripts remain allowed because Next.js emits inline bootstrap scripts for static pages. An end-to-end test checks the headers and that the page raises no CSP violations.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests with read-only permissions and SHA-pinned actions. Three jobs: the console (`npm audit`, typecheck, lint, unit tests, webpack build, Playwright on Node.js 24), the Python engine (ruff, strict mypy, pytest including the parity contract) and the container images (`docker compose up --wait`, then health and security-header checks).
 
 ## Commands
 
@@ -120,6 +230,7 @@ npm run dev
 npm run build
 npm run start
 # Quality gates:
+npm audit --audit-level=high
 npm run typecheck
 npm run lint
 npm test
@@ -129,7 +240,17 @@ npm run test:e2e
 
 Run `npx playwright install chromium` once before the end-to-end test on a new machine.
 
-The verified E2E run uses Playwright Chromium against a known production `next start` server after a successful webpack build. The checked-in Playwright configuration uses port 3000 and may reuse an existing server; do not terminate an unrelated process occupying that port.
+Python engine:
+
+```bash
+cd engine
+python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+pytest && ruff check src tests && mypy src
+aerqon-engine serve
+```
+
+The Playwright configuration starts the production `next start` server, so build first (`npm run build -- --webpack`). It uses port 3000 by default; set `E2E_PORT` to use another port. Outside CI it may reuse an existing server; do not terminate an unrelated process occupying that port.
 
 ### Local environment note
 

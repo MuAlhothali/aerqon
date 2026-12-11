@@ -3,6 +3,9 @@ import { translate, type Language, type MessageKey } from "./i18n";
 import { EvaluationDistribution, RemediationDistribution } from "./distribution";
 import { findingTitle } from "./finding-detail";
 import { Meta, Section, Status, Technical } from "./primitives";
+import { AssuranceMetricsPanel } from "./assurance-metrics";
+import { AssuranceChain } from "./assurance-chain";
+import { workflowMetrics } from "../application/metrics";
 
 interface Props {
   model: PrototypeProjection; language: Language;
@@ -29,6 +32,7 @@ export function AssessmentOverview({ model, language, onFinding, onNavigate }: P
       <span><strong>{model.baseline.sourceManifest.length}</strong> {t("sources")}</span>
       <span><strong><bdi dir="ltr">{new Set(model.baseline.evidence.map((e) => e.region)).size} / {model.baseline.assessment.regions.length}</bdi></strong> {language === "ar" ? "مناطق مرصودة / ضمن النطاق" : "observed / scoped regions"}</span>
     </div>
+    <AssuranceChain model={model} language={language} />
     <div className="metric-row briefing-metrics">
       {([[model.details.length, "confirmed", "findings", "findings"], [unresolved, "activeWork", "actions", "actions"], [model.summary.resolved, "resolved", "recheck", "recheck"],
         [gaps.length, "checksNeedEvidence", "coverage", "coverage"]] as const).map(([count, label, caption, destination]) => <div className="metric" key={label}>
@@ -36,6 +40,7 @@ export function AssessmentOverview({ model, language, onFinding, onNavigate }: P
         <button className="text-link" onClick={() => onNavigate(destination)}>{t(caption)} <span className="direction-arrow" aria-hidden="true">→</span></button>
       </div>)}
     </div>
+    <AssuranceMetricsPanel metrics={workflowMetrics(model)} language={language} />
     <div className="overview-grid">
       <Section title={t("activeWork")} aside={<span className="section-count">{unresolved}</span>}>
         <p className="section-intro">{t("activeWorkNote")}</p><ol className="priority-queue">{model.actions.filter((d) => d.finding.remediationState !== "RESOLVED").slice(0, 3).map((d, index) => <li key={d.finding.findingId}><span className="queue-rank">{String(index + 1).padStart(2, "0")}</span><div><div className="queue-title"><span className="priority-band">{d.finding.priorityBand}</span><Technical>{d.finding.ruleId}</Technical><Status value={d.finding.remediationState} language={language} kind="remediation" /></div><button className="table-link" onClick={() => onFinding(d)}>{findingTitle(d, language)}</button><p><Technical>{d.finding.resourceId}</Technical></p><span className="queue-owner">{t("owner")} · {d.action.owner}</span></div></li>)}</ol><button className="text-link queue-all" onClick={() => onNavigate("actions")}>{t("priorityActions")} <span className="direction-arrow" aria-hidden="true">→</span></button>

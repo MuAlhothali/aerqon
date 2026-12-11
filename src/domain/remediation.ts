@@ -28,8 +28,10 @@ export function verifyRecheckEvidence(finding: Finding, verification: Resolution
     || !sameResource(evaluation.resource, finding)
     || evaluation.evaluatedAt < finding.lastSeenAt || verifiedAt < evaluation.evaluatedAt) return false;
   // A newly timestamped evaluation of stale observations is not a recheck.
+  // Observations must postdate the finding: one made at the same instant could
+  // be a subset of the very snapshot that produced it.
   const valid = verification.evidence.map(validateEvidenceObject);
-  return valid.length > 0 && valid.every((item) => item.success && item.data.observedAt >= finding.lastSeenAt);
+  return valid.length > 0 && valid.every((item) => item.success && item.data.observedAt > finding.lastSeenAt);
 }
 
 export function verifyRecheck(finding: Finding, verification: ResolutionVerification, verifiedAt: string): Finding {

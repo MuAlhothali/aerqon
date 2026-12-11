@@ -1,6 +1,6 @@
 import type { FindingDetailProjection, PrototypeProjection } from "../application/prototype-workflow";
 import { priorityExplanation, ruleArabic, translate, type Language, type MessageKey } from "./i18n";
-import { Meta, Section, Status, Technical } from "./primitives";
+import { Meta, Section, Status, Technical, formatLimitations } from "./primitives";
 
 export function findingTitle(detail: FindingDetailProjection, language: Language) {
   return language === "ar" ? ruleArabic[detail.finding.ruleId]?.title ?? detail.finding.title : detail.finding.title;
@@ -23,7 +23,7 @@ export function FindingDetail({ detail: d, model, language, onRecheck }: { detai
       <div className="decision-cell"><span>{t("remediation")}</span><Status value={d.finding.remediationState} language={language} kind="remediation" /><small>{t(d.verification)}</small></div>
     </section>
     <div className="detail-layout"><div className="detail-main">
-      <section className="proof-boundary"><div><p className="eyebrow">{arabic ? "حدود الاستنتاج" : "CONCLUSION BOUNDARY"}</p><h2>{arabic ? "ما الذي يثبته الدليل؟" : "What the evidence establishes"}</h2><p>{arabic ? "السجل التقني الأصلي للاستنتاج المؤكد، محفوظ دون تغيير:" : "The confirmed detection record, preserved verbatim:"}</p><p className="confirmed-rationale" dir="ltr">{confirmedEvaluation?.rationale ?? d.finding.summary}</p></div><div><h2>{arabic ? "ما الذي لا يثبته؟" : "What it does not establish"}</h2><p>{arabic ? ar?.limitation : d.finding.limitations.join(" ")}</p></div></section>
+      <section className="proof-boundary"><div><p className="eyebrow">{arabic ? "حدود الاستنتاج" : "CONCLUSION BOUNDARY"}</p><h2>{arabic ? "ما الذي يثبته الدليل؟" : "What the evidence establishes"}</h2><p>{arabic ? "السجل التقني الأصلي للاستنتاج المؤكد، محفوظ دون تغيير:" : "The confirmed detection record, preserved verbatim:"}</p><p className="confirmed-rationale" dir="ltr">{confirmedEvaluation?.rationale ?? d.finding.summary}</p></div><div><h2>{arabic ? "ما الذي لا يثبته؟" : "What it does not establish"}</h2><p>{arabic ? ar?.limitation : formatLimitations(d.finding.limitations)}</p></div></section>
       <div className="interpretation-grid">
         <Section title={t("why")}><p>{arabic ? ar?.why : d.finding.whyItMatters}</p><h3>{t("impact")}</h3><p>{t("impactText")}</p></Section>
         <Section title={t("interpretation")}><div className="rationale-heading"><h3>{t("severityWhy")}</h3><Status value={d.finding.severity} language={language} kind="severity" /></div><p>{arabic ? ar?.why : confirmedEvaluation?.severityRationale}</p><div className="rationale-heading"><h3>{t("confidenceWhy")}</h3><Status value={d.finding.confidence} language={language} kind="confidence" /></div><p>{t("confidenceText")}</p></Section>
@@ -45,7 +45,7 @@ export function FindingDetail({ detail: d, model, language, onRecheck }: { detai
         {imported.map((source) => <details className="disclosure" key={source.sourceId}><summary><Technical>{source.sourceType}</Technical></summary><dl className="metadata-grid"><Meta label={t("source")}><Technical>{source.sourceId}</Technical></Meta><Meta label={t("importer")}><Technical>{source.importerVersion}</Technical></Meta><Meta label={t("date")}><Technical>{source.collectedAt}</Technical></Meta><Meta label={t("version")}><Technical>{source.sourceVersion ?? "UNSPECIFIED"}</Technical></Meta></dl><pre dir="ltr">{JSON.stringify(source.observations, null, 2)}</pre></details>)}</div>
         <div className="enrichment-summary"><h3>{t("enrichment")}</h3><p>{t("addedValue")}</p></div></div></Section>}
       <Section title={t("timeline")}><ol className="timeline">{d.timeline.map((event) => <li key={event.eventId}><span className="timeline-node" aria-hidden="true" /><div><h3>{t(event.eventType === "DETECTED" ? "detected" : event.eventType === "ACKNOWLEDGED" ? "assigned" : "rechecked")}</h3><Technical>{event.eventAt}</Technical><p>{arabic ? event.eventType === "DETECTED" ? ar?.why : event.eventType === "ACKNOWLEDGED" ? t("customerNote") : t(d.verification) : event.description}</p></div></li>)}</ol></Section>
-      <div className="limitations"><h3>{t("limitations")}</h3><p>{arabic ? ar?.limitation : d.finding.limitations.join(" ")}</p><p>{t("limitationSummary")}</p></div>
+      <div className="limitations"><h3>{t("limitations")}</h3><p>{arabic ? ar?.limitation : formatLimitations(d.finding.limitations)}</p><p>{t("limitationSummary")}</p></div>
     </div><aside className="operational-record" aria-label={t("operationalRecord")}>
       <div className="operation-heading"><p className="eyebrow">{t("operationalRecord")}</p><Status value={d.finding.remediationState} language={language} kind="remediation" /></div>
       <dl className="operation-ledger"><Meta label={t("owner")}><span className="owner-avatar" aria-hidden="true">{d.action.owner.slice(0, 1)}</span>{d.action.owner}</Meta><Meta label={t("assignment")}>{t("review")}</Meta></dl>

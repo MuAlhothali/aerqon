@@ -57,6 +57,15 @@ export const messages = {
   viewRaw: ["View raw normalized JSON", "عرض JSON الموحّد"], noBaseline: ["No baseline observation", "لا توجد ملاحظة أساسية"], NEW: ["Newly detected", "مكتشفة حديثًا"], NO_BASELINE: ["No baseline", "لا يوجد تقييم أساسي"],
   verifiedAt: ["Verified at", "وقت التحقق"], priorityPolicy: ["Priority policy", "سياسة الأولوية"], assignment: ["Synthetic assignment", "تكليف تجريبي"],
   FRESH: ["Meets observation freshness check", "تستوفي شرط حداثة الأدلة"], HISTORICAL: ["Historical observations", "ملاحظات تاريخية"], MISSING: ["No matching observations", "لا توجد ملاحظات مطابقة"], NO_CURRENT: ["No recheck evaluation", "لا يوجد تقييم لإعادة التحقق"],
+  assuranceMetrics: ["Assurance metrics", "مؤشرات التحقق"], computedFromEvidence: ["Computed from evidence", "محسوبة من الأدلة"],
+  conclusiveCoverage: ["Conclusive coverage", "التغطية الحاسمة"], conclusiveCoverageNote: ["in-scope checks reached PASS or FAIL", "من القواعد ضمن النطاق وصلت إلى نتيجة حاسمة"],
+  verifiedResolutionRate: ["Verified resolution", "المعالجة المتحقق منها"], verifiedResolutionNote: ["findings closed by fresh PASS evidence", "من الملاحظات أُغلقت بأدلة حديثة"],
+  freshRecheck: ["Fresh recheck evidence", "حداثة أدلة إعادة التحقق"], freshRecheckNote: ["baseline findings rechecked with new observations", "من الملاحظات أُعيد فحصها بملاحظات جديدة"],
+  meanTimeToVerify: ["Mean time to verified resolution", "متوسط زمن التحقق من المعالجة"], meanTimeNote: ["from detection to fresh PASS evidence", "من الاكتشاف حتى ظهور دليل PASS حديث"],
+  hours: ["hours", "ساعة"], hoursShort: ["h", " س"], notAvailable: ["Not available", "غير متاح"],
+  applicableEvaluations: ["Applicable evaluations", "التقييمات المنطبقة"], openHighSeverity: ["Open high-severity findings", "ملاحظات عالية الشدة مفتوحة"],
+  metricsDisclaimer: ["Derived from this synthetic assessment's evaluations and verified workflow. Not a posture score, benchmark or customer result. The Python engine computes identical values.", "مشتقة من تقييمات هذا التقييم الاصطناعي وسير التحقق فيه. ليست درجة أمان أو مقارنة معيارية أو نتيجة عميل. يحسب محرك بايثون القيم نفسها."],
+  quickSearch: ["Quick search", "بحث سريع"], quickSearchHint: ["Jump to a page or finding", "انتقل إلى صفحة أو ملاحظة"], pages: ["Pages", "الصفحات"], noMatches: ["No matches", "لا توجد نتائج"],
 } as const;
 export type MessageKey = keyof typeof messages;
 export const translate = (language: Language, key: MessageKey) => messages[key][language === "ar" ? 1 : 0];

@@ -1,5 +1,7 @@
 "use client";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { CommandPalette, usePaletteHotkey } from "./command-palette";
+import { AERQON_VERSION } from "../version";
 import type { FindingDetailProjection, PrototypeProjection } from "../application/prototype-workflow";
 import { FindingDetail, findingTitle } from "./finding-detail";
 import { ReportView, type ReportKind } from "./report-view";
@@ -28,6 +30,8 @@ export function ProductConsole({ model }: { model: PrototypeProjection }) {
   const [snapshot, setSnapshot] = useState<"baseline" | "current">("baseline");
   const [includeNA, setIncludeNA] = useState(false);
   const [report, setReport] = useState<ReportKind>("executive");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  usePaletteHotkey(useCallback(() => setPaletteOpen(true), []));
   const heading = useRef<HTMLHeadingElement>(null);
   const initialView = useRef(true);
   useEffect(() => { document.documentElement.lang = language; document.documentElement.dir = language === "ar" ? "rtl" : "ltr"; document.documentElement.dataset.theme = theme; }, [language, theme]);
@@ -74,7 +78,7 @@ export function ProductConsole({ model }: { model: PrototypeProjection }) {
         <p className="local-classification">{t("offline")}</p>
       </div>
     </aside>
-    <div className="workspace"><header className="topbar"><div className="assessment-context"><ConsoleIcon name={view} /><div><strong>{t("workspace")}</strong><span>{t(view)}</span></div></div><span className="read-only-label">{language === "ar" ? "عرض محلي · للقراءة فقط" : "LOCAL PREVIEW / READ ONLY"}</span></header>
+    <div className="workspace"><header className="topbar"><div className="assessment-context"><ConsoleIcon name={view} /><div><strong>{t("workspace")}</strong><span>{t(view)}</span></div></div><button className="palette-trigger" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K"><span>{t("quickSearch")}</span><kbd dir="ltr">Ctrl K</kbd></button><span className="read-only-label">{language === "ar" ? "عرض محلي · للقراءة فقط" : "LOCAL PREVIEW / READ ONLY"}</span></header>
     <div className="demo-banner"><strong>DEMO DATA</strong><span>SYNTHETIC ENVIRONMENT</span><span>NOT CUSTOMER DATA</span>{language === "ar" && <span>{t("demo")} · {t("notCustomer")}</span>}</div>
     <main id="main"><div className="page-heading"><div><p className="eyebrow">AERQON / {t("company")}</p><h1 ref={heading} tabIndex={-1}>{title}</h1></div><div className="page-actions">{view === "reports" ? <button className="primary-button" onClick={() => window.print()}>{t("print")} ↗</button> : <button onClick={() => { setReport("package"); navigate("reports"); }}>{t("package")} <span aria-hidden="true">↗</span></button>}</div></div>
     {view === "assessment" && <AssessmentOverview model={model} language={language} onFinding={openDetail} onNavigate={navigate} />}
@@ -110,6 +114,8 @@ export function ProductConsole({ model }: { model: PrototypeProjection }) {
     {view === "reports" && <><p className="page-intro">{t("reportsIntro")}</p><div className="report-tabs" aria-label={t("reports")}>{(["executive", "technical", "package", "recheck"] as const).map((key) => <button key={key} aria-pressed={report === key} onClick={() => setReport(key)}>{t(key === "recheck" ? "recheckReport" : key)}</button>)}</div><ReportView model={model} kind={report} language={language} /></>}
     {view === "coverage" && <><p className="page-intro">{t("coverageIntro")}</p>{renderSnapshotControl()}<EvaluationDistribution projection={projection} language={language} /><Section title={t("controlMatrix")} aside={<label className="checkbox-label"><input type="checkbox" checked={includeNA} onChange={(e) => setIncludeNA(e.target.checked)} />{t("NOT_APPLICABLE")}</label>}><div className="table-wrap" tabIndex={0} role="region" aria-label={title}><table><caption className="sr-only">{t("controlMatrix")}</caption><thead><tr><th>{t("resource")}</th><th>{t("rule")}</th><th>{t("evaluation")}</th><th>{t("confidence")}</th></tr></thead><tbody>{projection.evaluations.filter((item) => includeNA || item.evaluationState !== "NOT_APPLICABLE").map((item) => <tr key={item.evaluationId}><td><Technical>{item.resource?.resourceId ?? "—"}</Technical></td><td><Technical>{item.ruleId} / {item.ruleVersion}</Technical></td><td><Status value={item.evaluationState} language={language} /></td><td><Status value={item.confidence} language={language} kind="confidence" /></td></tr>)}</tbody></table></div></Section><div className="limitations"><h3>{t("limitations")}</h3><p>{t("excluded")}</p><p>{t("limitationSummary")}</p></div></>}
     {view === "settings" && <><p className="page-intro">{t("settingsIntro")}</p><Section title={t("overview")}><dl className="metadata-grid"><Meta label="Assessment ID"><Technical>{model.baseline.assessment.assessmentId}</Technical></Meta><Meta label={t("trigger")}>{t("review")}</Meta><Meta label={t("regions")}><Technical>{model.baseline.assessment.regions.join(" · ")}</Technical></Meta><Meta label={t("date")}><Technical>{model.baseline.assessment.assessmentDate}</Technical></Meta></dl></Section><Section title={t("manifest")}><div className="table-wrap" tabIndex={0} role="region" aria-label={title}><table><thead><tr><th>{t("rule")}</th><th>{t("version")}</th><th>{t("service")}</th><th>{t("resource")}</th><th>{t("expected")}</th></tr></thead><tbody>{model.baseline.ruleManifest.map((rule) => <tr key={rule.ruleId}><td><Technical>{rule.ruleId}</Technical></td><td>{rule.version}</td><td>{rule.service}</td><td><Technical>{rule.applicableResourceType}</Technical></td><td><Technical>{rule.requiredEvidence.join(", ")}</Technical></td></tr>)}</tbody></table></div></Section><Section title={t("sourceManifest")}>{model.baseline.sourceManifest.map((source) => <details className="disclosure" key={source.sourceId}><summary>{source.sourceName}</summary><pre dir="ltr">{JSON.stringify(source, null, 2)}</pre></details>)}</Section><p className="muted">{t("localOnly")}</p></>}
-    <footer className="app-footer"><span>AERQON Cloud · {t("product")}</span><span>{t("noCloud")}</span></footer></main></div>
+    {paletteOpen && <CommandPalette language={language} findings={model.actions} onClose={() => setPaletteOpen(false)}
+      onView={(next) => navigate(next)} onFinding={(detail) => openDetail(detail)} />}
+    <footer className="app-footer"><span>AERQON <bdi dir="ltr">v{AERQON_VERSION}</bdi> · {t("product")}</span><span>{t("noCloud")}</span></footer></main></div>
   </div>;
 }
