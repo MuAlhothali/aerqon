@@ -130,16 +130,23 @@ def covers_address_family(ranges: Sequence[CidrRange]) -> bool:
     return False
 
 
-def _ingress_check(rule_id: str, fields: dict[str, Any]) -> str | CidrRange:
-    """Return INVALID, MISSING, IRRELEVANT or the source range a rule exposes."""
+# Ports each network rule inspects. SG-002 inspects all-protocol ingress only.
+# SG-003 uses the database ports in the AWS Security Hub EC2.19 high-risk list.
+DATABASE_PORTS: tuple[int, ...] = (1433, 1434, 3306, 5432)
+_INSPECTED_PORTS: dict[str, tuple[int, ...]] = {"SG-001": (22,), "SG-002": (), "SG-003": DATABASE_PORTS}
+
+
+def _ingress_check(rule_id: str, fields: dict[str, Any]) -> str | tuple[CidrRange, tuple[int, ...]]:
+    """Return INVALID, MISSING, IRRELEVANT or the source range and inspected ports a record exposes."""
     if "protocol" not in fields or "cidr" not in fields:
         return "MISSING"
     protocol = _protocol_number(fields["protocol"])
     source = cidr_range(fields["cidr"])
     if protocol is None or source is None:
         return "INVALID"
+    targets = _INSPECTED_PORTS[rule_id]
     if protocol == -1:
-        return source
+        return (source, (-1,) if rule_id == "SG-002" else targets)
     if rule_id == "SG-002" or protocol != 6:
         return "IRRELEVANT"
     if "fromPort" not in fields:
@@ -149,7 +156,8 @@ def _ingress_check(rule_id: str, fields: dict[str, Any]) -> str | CidrRange:
     high = fields.get("toPort", low)
     if not (is_integer(low) and is_integer(high)) or low < 0 or high > 65535 or low > high:
         return "INVALID"
-    return source if low <= 22 <= high else "IRRELEVANT"
+    ports = tuple(port for port in targets if low <= port <= high)
+    return (source, ports) if ports else "IRRELEVANT"
 
 
 def _scalar(evidence: list[Evidence], api: str, key: str) -> bool | str:
@@ -253,11 +261,14 @@ def evaluate_rule(rule_id: str, items: object, context: dict[str, Any]) -> dict[
                       "No supplied observation matches this rule's service, resource type and required API contract.")
 
     check: str
-    if rule_id in ("SG-001", "SG-002"):
+    if rule_id in ("SG-001", "SG-002", "SG-003"):
         checks = [_ingress_check(rule_id, item["observedFields"]) for item in evidence]
-        ranges = [c for c in checks if isinstance(c, CidrRange)]
+        relevant = [c for c in checks if isinstance(c, tuple)]
+        # Coverage is computed per inspected port: ranges on different ports never combine.
+        ports = sorted({port for _, exposed in relevant for port in exposed})
+        violation = any(covers_address_family([r for r, exposed in relevant if port in exposed]) for port in ports)
         check = ("INVALID" if "INVALID" in checks else "MISSING" if "MISSING" in checks
-                 else "VIOLATION" if covers_address_family(ranges) else "COMPLIANT")
+                 else "VIOLATION" if violation else "COMPLIANT")
     elif rule_id == "S3-001":
         pab = _scalar(evidence, "GetPublicAccessBlock", "publicAccessBlockEnabled")
         policy = _scalar(evidence, "GetBucketPolicyStatus", "isPublic")
@@ -290,6 +301,7 @@ def evaluate_rule(rule_id: str, items: object, context: dict[str, Any]) -> dict[
 def evaluate_assessment(
     items: object, assessment_id: str, evaluated_at: str,
     excluded: Callable[[str, str], bool] = lambda rule_id, resource_id: False,
+    rule_ids: Sequence[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Group validated evidence by resource and evaluate every rule for each group.
 
@@ -298,6 +310,9 @@ def evaluate_assessment(
     """
     if not isinstance(items, list) or len(items) > LIMITS["array"]:
         raise EvaluationContextError("Evidence must be a bounded array.")
+    pinned = sorted(RULES if rule_ids is None else rule_ids, key=utf16_key)
+    if not pinned or len(set(pinned)) != len(pinned) or any(rule_id not in RULES for rule_id in pinned):
+        raise EvaluationContextError("Invalid pinned rule manifest.")
     validated = [validate_evidence(item) for item in items]
     if any(item is None for item in validated):
         raise EvaluationContextError("At least one observation failed validation; conclusions are withheld.")
@@ -310,7 +325,7 @@ def evaluate_assessment(
     evaluations = []
     for key in sorted(groups, key=utf16_key):
         group = groups[key]
-        for rule_id in sorted(RULES, key=utf16_key):
+        for rule_id in pinned:
             resource_id = group[0]["resourceId"] if group else ""
             evaluations.append(evaluate_rule(rule_id, group, {
                 "assessmentId": assessment_id, "evaluatedAt": evaluated_at, "inScope": not excluded(rule_id, resource_id),

@@ -7,7 +7,7 @@ import type { SupportedRuleId } from "./rules";
 
 const context = { assessmentId: "assessment-northstar-baseline", evaluatedAt: "2026-09-09T01:00:00.000Z", inScope: true };
 const apis: Record<SupportedRuleId, string> = {
-  "SG-001": "DescribeSecurityGroups", "SG-002": "DescribeSecurityGroups",
+  "SG-001": "DescribeSecurityGroups", "SG-002": "DescribeSecurityGroups", "SG-003": "DescribeSecurityGroups",
   "S3-001": "GetBucketPolicyStatus", "S3-002": "GetEncryptionConfiguration",
   "RDS-001": "DescribeDBInstances", "RDS-002": "DescribeDBInstances",
 };

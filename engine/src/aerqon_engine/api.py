@@ -115,7 +115,7 @@ def create_app() -> FastAPI:
     async def assess(request: Request) -> dict[str, Any]:
         """Evaluate every rule for every observed resource and compute snapshot metrics."""
         data = await body(request)
-        only(data, "assessmentId", "evaluatedAt", "evidence", "excludedChecks")
+        only(data, "assessmentId", "evaluatedAt", "evidence", "excludedChecks", "ruleIds")
         if not nonempty(data.get("assessmentId")) or not is_timestamp(data.get("evaluatedAt")):
             raise RequestError(422, "Invalid assessment context.")
         excluded_raw = data.get("excludedChecks", [])
@@ -125,10 +125,13 @@ def create_app() -> FastAPI:
         ):
             raise RequestError(422, "Invalid explicit resource/control scope.")
         excluded = {(item["ruleId"], item["resourceId"]) for item in excluded_raw}
+        rule_ids = data.get("ruleIds")
+        if rule_ids is not None and (not isinstance(rule_ids, list) or not all(isinstance(item, str) for item in rule_ids)):
+            raise RequestError(422, "Invalid pinned rule manifest.")
         try:
             evaluations = evaluate_assessment(
                 data.get("evidence"), data["assessmentId"], data["evaluatedAt"],
-                lambda rule_id, resource_id: (rule_id, resource_id) in excluded,
+                lambda rule_id, resource_id: (rule_id, resource_id) in excluded, rule_ids,
             )
         except EvaluationContextError as error:
             raise RequestError(422, str(error)) from error

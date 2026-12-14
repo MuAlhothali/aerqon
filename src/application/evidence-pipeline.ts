@@ -10,6 +10,8 @@ import type { PipelineDiagnostic, SourceEnvelope, SyntheticAdapter } from "./sou
 
 export interface PipelineOptions {
   generatedAt: string;
+  /** Rules this assessment evaluates. Defaults to the full current catalog. */
+  ruleIds?: readonly SupportedRuleId[];
   excludedRuleIds?: readonly SupportedRuleId[];
   excludedChecks?: readonly { ruleId: SupportedRuleId; resourceId: string }[];
   priorityContext?: PriorityContext;
@@ -48,8 +50,11 @@ export function runEvidencePipeline(assessmentInput: unknown, sourceInput: unkno
   let sources: readonly unknown[];
   try {
     const value = copyBoundedJson(optionsInput);
-    if (!isRecord(value) || !hasOnlyKeys(value, ["generatedAt", "excludedRuleIds", "excludedChecks", "priorityContext"])
+    if (!isRecord(value) || !hasOnlyKeys(value, ["generatedAt", "ruleIds", "excludedRuleIds", "excludedChecks", "priorityContext"])
       || !isTimestamp(value.generatedAt) || value.generatedAt < assessment.assessmentDate) return reject("INVALID_ASSESSMENT", "Invalid explicit evaluation time.");
+    if (value.ruleIds !== undefined && (!Array.isArray(value.ruleIds) || !value.ruleIds.length
+      || new Set(value.ruleIds).size !== value.ruleIds.length
+      || !value.ruleIds.every((id) => typeof id === "string" && Object.hasOwn(ruleDefinitions, id)))) return reject("INVALID_ASSESSMENT", "Invalid pinned rule manifest.");
     if (value.excludedRuleIds !== undefined && (!Array.isArray(value.excludedRuleIds)
       || !value.excludedRuleIds.every((id) => typeof id === "string" && Object.hasOwn(ruleDefinitions, id)))) return reject("INVALID_ASSESSMENT", "Invalid explicit rule scope.");
     if (value.priorityContext !== undefined && (!isRecord(value.priorityContext)
@@ -105,6 +110,7 @@ export function runEvidencePipeline(assessmentInput: unknown, sourceInput: unkno
   }
   if (manifest.size !== assessment.evidenceSourceIds.length) return reject("SOURCE_LINEAGE", "A declared source envelope is missing.");
   const evidence = [...evidenceById.values()].sort((a, b) => compareText(a.evidenceId, b.evidenceId));
+  const ruleIds = [...(options.ruleIds ?? Object.keys(ruleDefinitions) as SupportedRuleId[])].sort(compareText);
   const evaluations: RuleEvaluation[] = [];
   const findings: Finding[] = [];
   // Do not drop malformed observations and then claim compliance from the rest.
@@ -119,7 +125,7 @@ export function runEvidencePipeline(assessmentInput: unknown, sourceInput: unkno
     if (!groups.size) groups.set("no-observed-resources", []);
     for (const key of [...groups.keys()].sort(compareText)) {
       const group = groups.get(key)!;
-      for (const ruleId of Object.keys(ruleDefinitions).sort(compareText) as SupportedRuleId[]) {
+      for (const ruleId of ruleIds) {
         // The domain owns all applicability/completeness decisions, including NA.
         const evaluation = evaluateRule(ruleId, group, { assessmentId: assessment.assessmentId,
           evaluatedAt: options.generatedAt, inScope: !options.excludedRuleIds?.includes(ruleId)
@@ -139,7 +145,7 @@ export function runEvidencePipeline(assessmentInput: unknown, sourceInput: unkno
     status: diagnostics.length ? "INCOMPLETE" : "COMPLETE",
     sourceManifest: Object.freeze([...manifest.values()].sort((a, b) => compareText(a.sourceId, b.sourceId))),
     originalSources: Object.freeze(originals.sort((a, b) => compareText(a.sourceId, b.sourceId))),
-    ruleManifest: projectRuleManifest(), normalizedEvidenceCount: evidence.length, evidence: Object.freeze(evidence),
+    ruleManifest: projectRuleManifest(ruleIds), normalizedEvidenceCount: evidence.length, evidence: Object.freeze(evidence),
     evaluations: Object.freeze(evaluations), findings: Object.freeze(findings), prioritizedFindings: Object.freeze(sortFindings(findings)),
     coverage: projectCoverage(evaluations, orderedDiagnostics.length), diagnostics: Object.freeze(orderedDiagnostics),
     limitations: Object.freeze(["DEMO DATA", "SYNTHETIC ENVIRONMENT", "NOT CUSTOMER DATA",

@@ -1,5 +1,6 @@
 import { ruleEvidence } from "./evidence-fixtures";
 import { buildProductDemo } from "../src/demo/product-demo";
+import { buildJusoorDemo } from "../src/demo/jusoor-demo";
 import { evaluateRule } from "../src/domain/evaluate";
 import { ruleDefinitions, type SupportedRuleId } from "../src/domain/rules";
 import type { EvidenceObject } from "../src/domain/types";
@@ -85,6 +86,16 @@ const securityGroupCases: [string, unknown[]][] = [
   ["malformed-extra-field", [{ ...sg("a", { protocol: "tcp", fromPort: 22, cidr: "0.0.0.0/0" }), unexpected: true }]],
   ["malformed-timestamp", [sg("a", { protocol: "tcp", fromPort: 22, cidr: "0.0.0.0/0" }, { observedAt: "2026-09-09" })]],
   ["malformed-boolean", [sg("a", { isPublic: "false" })]],
+  ["db-postgres-world", [sg("a", { protocol: "tcp", fromPort: 5432, toPort: 5432, cidr: "0.0.0.0/0" })]],
+  ["db-mysql-ipv6-world", [sg("a", { protocol: "tcp", fromPort: 3306, toPort: 3306, cidr: "::/0" })]],
+  ["db-mssql-range-world", [sg("a", { protocol: "6", fromPort: 1400, toPort: 1500, cidr: "0.0.0.0/0" })]],
+  ["db-postgres-vpc-only", [sg("a", { protocol: "tcp", fromPort: 5432, toPort: 5432, cidr: "10.20.0.0/16" })]],
+  ["db-port-adjacent", [sg("a", { protocol: "tcp", fromPort: 5433, toPort: 5500, cidr: "0.0.0.0/0" })]],
+  ["db-split-same-port", [sg("a", { protocol: "tcp", fromPort: 5432, cidr: "0.0.0.0/1" }), sg("b", { protocol: "tcp", fromPort: 5432, cidr: "128.0.0.0/1" })]],
+  ["db-split-different-ports", [sg("a", { protocol: "tcp", fromPort: 5432, cidr: "0.0.0.0/1" }), sg("b", { protocol: "tcp", fromPort: 3306, cidr: "128.0.0.0/1" })]],
+  ["db-split-range-and-all", [sg("a", { protocol: "tcp", fromPort: 3000, toPort: 6000, cidr: "0.0.0.0/1" }), sg("b", { protocol: "-1", cidr: "128.0.0.0/1" })]],
+  ["db-udp-world", [sg("a", { protocol: "udp", fromPort: 5432, toPort: 5432, cidr: "0.0.0.0/0" })]],
+  ["db-full-tcp-range", [sg("a", { protocol: "tcp", fromPort: 0, toPort: 65535, cidr: "::/0" })]],
   ["unicode-identifiers", [sg("مجموعة-١", { protocol: "tcp", fromPort: 22, cidr: "0.0.0.0/0" }, { resourceName: "مجموعة أمان   \"quoted\"" })]],
 ];
 
@@ -124,9 +135,18 @@ export function buildParityCases(): { rules: unknown; evaluations: EvaluationCas
     }
   }
 
+  const jusoorModel = buildJusoorDemo();
+  for (const [label, projection] of [["jusoor-baseline", jusoorModel.baseline], ["jusoor-recheck", jusoorModel.current]] as const) {
+    for (const group of groupByResource(projection.evidence)) for (const ruleId of ruleIds) {
+      add(label + " " + group[0].resourceId, ruleId, group, { assessmentId: projection.assessment.assessmentId, evaluatedAt: projection.generatedAt, inScope: true });
+    }
+  }
+
   const northstar = json(metricsInput(model));
+  const jusoor = json(metricsInput(jusoorModel));
   const metrics: MetricsCase[] = [
     { name: "northstar-workflow", input: northstar, expected: json(computeMetrics(northstar)) },
+    { name: "jusoor-workflow", input: jusoor, expected: json(computeMetrics(jusoor)) },
     { name: "empty", input: { evaluations: [], findings: [] }, expected: json(computeMetrics({ evaluations: [], findings: [] })) },
   ];
   const rounding: MetricsInput = { evaluations: [{ evaluationState: "PASS" }, { evaluationState: "FAIL" }, { evaluationState: "UNKNOWN" }],

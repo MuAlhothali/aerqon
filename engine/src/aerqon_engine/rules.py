@@ -54,6 +54,34 @@ RULES: Final[dict[str, dict[str, Any]]] = {
         ],
         "version": "1.3.0"
     },
+    "SG-003": {
+        "ruleId": "SG-003",
+        "title": "Unrestricted database-port ingress",
+        "service": "EC2",
+        "applicableResourceType": "AWS::EC2::SecurityGroup",
+        "category": "NETWORK",
+        "description": (
+            "Detects TCP or all-protocol ingress to a database port (1433, 1434, 3306, 5432) "
+            "whose combined IPv4 or IPv6 source CIDRs cover the entire address family for that port."
+        ),
+        "requiredEvidence": [
+            "DescribeSecurityGroups"
+        ],
+        "evaluationContract": "Complete ingress evidence is required; coverage is computed separately for each database port.",
+        "defaultSeverity": "HIGH",
+        "severityRationale": "Database listeners reachable from any source can increase exposure of stored data.",
+        "remediationGuidance": "Restrict database ports to application subnets or referenced security groups; never to 0.0.0.0/0 or ::/0.",
+        "verificationCondition": (
+            "A recheck shows that no database port (1433, 1434, 3306, 5432) admits TCP or all-protocol ingress "
+            "from 0.0.0.0/0, ::/0, or split ranges that together cover either address space."
+        ),
+        "knownLimitations": [
+            "Covers the database subset of the AWS Security Hub EC2.19 high-risk port list only.",
+            "Does not prove a database listens on the port, workload attachment, or end-to-end reachability.",
+            "Completeness of the supplied ingress-rule set is not independently established."
+        ],
+        "version": "1.0.0"
+    },
     "S3-001": {
         "ruleId": "S3-001",
         "title": "Public exposure indicators",
@@ -138,3 +166,10 @@ RULES: Final[dict[str, dict[str, Any]]] = {
 }
 
 RULE_IDS: Final = tuple(sorted(RULES))
+
+# Rule packs pin the controls an assessment evaluates (mirrors ``rulePacks``).
+RULE_PACKS: Final[dict[str, tuple[str, ...]]] = {
+    "aerqon-core-1.4": ("RDS-001", "RDS-002", "S3-001", "S3-002", "SG-001", "SG-002"),
+    "aerqon-core-1.5": ("RDS-001", "RDS-002", "S3-001", "S3-002", "SG-001", "SG-002", "SG-003"),
+}
+

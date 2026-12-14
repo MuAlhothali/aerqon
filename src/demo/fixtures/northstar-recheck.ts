@@ -1,4 +1,5 @@
 import { northstarAssessment } from "../northstar";
+import { rulePacks } from "../../domain/rules";
 import { directAwsSource, directObservations } from "./direct-aws";
 import type { DirectObservation } from "../../infrastructure/synthetic/direct-aws-adapter";
 
@@ -12,5 +13,5 @@ export function northstarRecheck() {
     }));
   const sources = [directAwsSource(assessmentId, observations, observedAt)];
   return { assessment: { ...northstarAssessment, assessmentId, assessmentDate: observedAt, status: "RECHECK" as const,
-    evidenceSourceIds: sources.map((source) => source.sourceId) }, sources, options: { generatedAt: "2026-09-10T01:00:00.000Z" } };
+    evidenceSourceIds: sources.map((source) => source.sourceId) }, sources, options: { generatedAt: "2026-09-10T01:00:00.000Z", ruleIds: rulePacks["aerqon-core-1.4"] } };
 }

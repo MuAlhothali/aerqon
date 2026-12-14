@@ -13,6 +13,7 @@ const ids = Object.keys(ruleDefinitions) as SupportedRuleId[];
 const observations: Record<SupportedRuleId, Record<string, unknown>> = {
   "SG-001": { protocol: "tcp", fromPort: 22, cidr: "0.0.0.0/0" },
   "SG-002": { protocol: "-1", cidr: "::/0" },
+  "SG-003": { protocol: "tcp", fromPort: 5432, toPort: 5432, cidr: "0.0.0.0/0" },
   "S3-001": { publicAccessBlockEnabled: false },
   "S3-002": { defaultEncryptionEnabled: false },
   "RDS-001": { publiclyAccessible: true },
@@ -64,8 +65,9 @@ describe("rule applicability contract", () => {
   it.each(ids)("%s publishes the corrected version without accepting historical proof", (id) => {
     const evidence = inputs(id);
     const result = evaluateRule(id, evidence, context);
-    expect(result.ruleVersion).toBe(id.startsWith("SG-") ? "1.3.0" : "1.2.0");
-    for (const ruleVersion of ["1.0.0", "1.1.0", ...(id.startsWith("SG-") ? ["1.2.0"] : [])]) expect(verifyEvaluation({ ...result, ruleVersion }, evidence)).toBe(false);
+    const published: Record<SupportedRuleId, string> = { "SG-001": "1.3.0", "SG-002": "1.3.0", "SG-003": "1.0.0", "S3-001": "1.2.0", "S3-002": "1.2.0", "RDS-001": "1.2.0", "RDS-002": "1.2.0" };
+    expect(result.ruleVersion).toBe(published[id]);
+    for (const ruleVersion of ["0.9.0", "1.0.0", "1.1.0", "1.2.0", "1.3.0", "2.0.0"].filter((version) => version !== published[id])) expect(verifyEvaluation({ ...result, ruleVersion }, evidence)).toBe(false);
   });
 });
 

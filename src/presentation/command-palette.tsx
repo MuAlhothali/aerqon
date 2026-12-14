@@ -5,7 +5,7 @@ import { findingTitle } from "./finding-detail";
 import { translate, type Language, type MessageKey } from "./i18n";
 import { ConsoleIcon, Technical } from "./primitives";
 
-export const paletteViews = ["assessment", "findings", "actions", "evidence", "recheck", "reports", "coverage", "settings"] as const;
+export const paletteViews = ["assessment", "findings", "actions", "evidence", "recheck", "reports", "coverage", "frameworks", "settings"] as const;
 type PaletteView = typeof paletteViews[number];
 interface Item { id: string; group: "pages" | "findings"; label: string; code?: string; icon: string; run: () => void; }
 

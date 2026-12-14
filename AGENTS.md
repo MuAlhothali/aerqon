@@ -109,7 +109,7 @@ Resolution requires:
 
 ## Current prototype scope
 
-The current prototype may include synthetic source normalization, six deterministic controls, versioned rule evaluation, traceable findings, same-assessment recheck, printable evidence reports, and the Northstar synthetic scenario.
+The current prototype may include synthetic source normalization, seven deterministic controls with pinned rule packs, versioned rule evaluation, traceable findings, same-assessment recheck, printable evidence reports, informative framework alignment, and the Northstar and JUSOOR synthetic scenarios.
 
 It does not include live AWS collection, customer onboarding, credential intake, authentication, database persistence, tenant isolation, billing, durable audit history, or a production approval workflow.
 

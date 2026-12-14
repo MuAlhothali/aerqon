@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from aerqon_engine.api import MAX_BODY_BYTES, create_app
 from aerqon_engine.cli import main
+from aerqon_engine.rules import RULE_PACKS
 
 client = TestClient(create_app())
 
@@ -28,16 +29,24 @@ def test_docs_are_disabled_by_default() -> None:
 
 def test_rules_manifest() -> None:
     rules = client.get("/v1/rules").json()["rules"]
-    assert {rule["ruleId"]: rule["version"] for rule in rules}["SG-002"] == "1.3.0"
+    versions = {rule["ruleId"]: rule["version"] for rule in rules}
+    assert versions["SG-002"] == "1.3.0"
+    assert versions["SG-003"] == "1.0.0"
 
 
 def test_assessment_endpoint_returns_evaluations_and_computed_metrics(northstar_evidence: list[dict]) -> None:
     response = post("/v1/assessments/evaluate", {"assessmentId": "assessment-northstar-baseline",
-                                                 "evaluatedAt": "2026-09-09T01:00:00.000Z", "evidence": northstar_evidence})
+                                                 "evaluatedAt": "2026-09-09T01:00:00.000Z", "evidence": northstar_evidence,
+                                                 "ruleIds": list(RULE_PACKS["aerqon-core-1.4"])})
     assert response.status_code == 200
     body = response.json()
     assert body["coverage"]["counts"]["FAIL"] == 6
     assert body["metrics"]["findings"] == 6
+    full = post("/v1/assessments/evaluate", {"assessmentId": "assessment-northstar-baseline",
+                                             "evaluatedAt": "2026-09-09T01:00:00.000Z", "evidence": northstar_evidence}).json()
+    assert full["coverage"]["counts"]["FAIL"] == 7
+    assert post("/v1/assessments/evaluate", {"assessmentId": "a", "evaluatedAt": "2026-09-09T01:00:00.000Z",
+                                              "evidence": [], "ruleIds": ["XX-1"]}).status_code == 422
     assert body["metrics"]["verifiedResolution"]["percent"] == 0
     assert body["classification"] == "DEMO DATA"
 
@@ -71,5 +80,8 @@ def test_cli_assess(tmp_path, northstar_evidence: list[dict], capsys) -> None:  
     path.write_text(json.dumps(northstar_evidence), "utf-8")
     assert main(["assess", str(path), "--assessment", "assessment-northstar-baseline", "--at", "2026-09-09T01:00:00.000Z"]) == 0
     report = json.loads(capsys.readouterr().out)
-    assert report["metrics"]["openHighSeverity"] == 6
+    assert report["metrics"]["openHighSeverity"] == 7
+    assert main(["assess", str(path), "--assessment", "assessment-northstar-baseline", "--at", "2026-09-09T01:00:00.000Z",
+                 "--pack", "aerqon-core-1.4"]) == 0
+    assert json.loads(capsys.readouterr().out)["metrics"]["openHighSeverity"] == 6
     assert main(["assess", str(tmp_path / "missing.json"), "--assessment", "a", "--at", "2026-09-09T01:00:00.000Z"]) == 2
