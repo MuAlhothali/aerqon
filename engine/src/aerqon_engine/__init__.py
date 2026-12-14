@@ -14,4 +14,4 @@ __all__ = [
     "EVALUATION_STATES", "RULES", "RULE_IDS", "EvaluationContextError", "MetricsError",
     "compute_metrics", "evaluate_assessment", "evaluate_rule", "validate_evidence",
 ]
-__version__ = "1.5.0"
+__version__ = "1.5.1"
