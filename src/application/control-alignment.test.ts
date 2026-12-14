@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProductDemo } from "../demo/product-demo";
-import { buildJusoorDemo } from "../demo/jusoor-demo";
+import { buildMeridianDemo } from "../demo/meridian-demo";
 import { ruleDefinitions, type SupportedRuleId } from "../domain/rules";
 import { controlAlignment, frameworks, projectAlignment } from "./control-alignment";
 
@@ -33,11 +33,11 @@ describe("control alignment", () => {
     const sg1 = rows.find((row) => row.ruleId === "SG-001")!;
     expect(sg1.counts).toEqual({ PASS: 2, FAIL: 1, UNCERTAIN: 0, OUT_OF_SCOPE: 0 });
   });
-  it("summarises JUSOOR failing and passing controls from evaluations only", () => {
-    const jusoor = buildJusoorDemo();
-    const ids = jusoor.baseline.ruleManifest.map((rule) => rule.ruleId);
-    const before = projectAlignment(jusoor.baseline.evaluations, ids).summaries.find((item) => item.framework.id === "AWS_FSBP")!;
-    const after = projectAlignment(jusoor.current.evaluations, ids).summaries.find((item) => item.framework.id === "AWS_FSBP")!;
+  it("summarises Meridian failing and passing controls from evaluations only", () => {
+    const meridian = buildMeridianDemo();
+    const ids = meridian.baseline.ruleManifest.map((rule) => rule.ruleId);
+    const before = projectAlignment(meridian.baseline.evaluations, ids).summaries.find((item) => item.framework.id === "AWS_FSBP")!;
+    const after = projectAlignment(meridian.current.evaluations, ids).summaries.find((item) => item.framework.id === "AWS_FSBP")!;
     expect(before.mappedControls).toBe(after.mappedControls);
     expect(after.withFailingEvidence).toBeLessThan(before.withFailingEvidence);
   });

@@ -17,11 +17,11 @@ export const northstarProfile: WorkspaceProfile = Object.freeze<WorkspaceProfile
   scope: ["EC2 security groups, S3 buckets and RDS instances. Six versioned configuration controls.", "مجموعات أمان EC2 وحاويات S3 ومثيلات RDS. ست قواعد لإعدادات الأمان بإصدارات محددة."],
 });
 
-export const jusoorProfile: WorkspaceProfile = Object.freeze<WorkspaceProfile>({
-  id: "jusoor", initial: "J", rulePack: "aerqon-core-1.5",
-  name: ["JUSOOR Platform", "منصة جسور"], kind: ["Synthetic AWS deployment", "نشر AWS اصطناعي"],
+export const meridianProfile: WorkspaceProfile = Object.freeze<WorkspaceProfile>({
+  id: "meridian", initial: "M", rulePack: "aerqon-core-1.5",
+  name: ["Meridian Platform", "منصة ميريديان"], kind: ["Synthetic AWS deployment", "نشر AWS اصطناعي"],
   review: ["Pre-launch platform security review", "مراجعة أمنية قبل إطلاق المنصة"],
-  scope: ["Synthetic AWS model of the JUSOOR stack (Next.js, NestJS, PostgreSQL, S3). Seven versioned configuration controls.", "نموذج AWS اصطناعي لمكونات جسور (Next.js وNestJS وPostgreSQL وS3). سبع قواعد لإعدادات الأمان بإصدارات محددة."],
+  scope: ["Synthetic AWS model of a three-tier web stack (Next.js, NestJS, PostgreSQL, S3). Seven versioned configuration controls.", "نموذج AWS اصطناعي لمكونات منصة ميريديان (Next.js وNestJS وPostgreSQL وS3). سبع قواعد لإعدادات الأمان بإصدارات محددة."],
 });
 
 const ProfileContext = createContext<WorkspaceProfile>(northstarProfile);

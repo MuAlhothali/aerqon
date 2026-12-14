@@ -1,6 +1,6 @@
 import { ruleEvidence } from "./evidence-fixtures";
 import { buildProductDemo } from "../src/demo/product-demo";
-import { buildJusoorDemo } from "../src/demo/jusoor-demo";
+import { buildMeridianDemo } from "../src/demo/meridian-demo";
 import { evaluateRule } from "../src/domain/evaluate";
 import { ruleDefinitions, type SupportedRuleId } from "../src/domain/rules";
 import type { EvidenceObject } from "../src/domain/types";
@@ -135,18 +135,18 @@ export function buildParityCases(): { rules: unknown; evaluations: EvaluationCas
     }
   }
 
-  const jusoorModel = buildJusoorDemo();
-  for (const [label, projection] of [["jusoor-baseline", jusoorModel.baseline], ["jusoor-recheck", jusoorModel.current]] as const) {
+  const meridianModel = buildMeridianDemo();
+  for (const [label, projection] of [["meridian-baseline", meridianModel.baseline], ["meridian-recheck", meridianModel.current]] as const) {
     for (const group of groupByResource(projection.evidence)) for (const ruleId of ruleIds) {
       add(label + " " + group[0].resourceId, ruleId, group, { assessmentId: projection.assessment.assessmentId, evaluatedAt: projection.generatedAt, inScope: true });
     }
   }
 
   const northstar = json(metricsInput(model));
-  const jusoor = json(metricsInput(jusoorModel));
+  const meridian = json(metricsInput(meridianModel));
   const metrics: MetricsCase[] = [
     { name: "northstar-workflow", input: northstar, expected: json(computeMetrics(northstar)) },
-    { name: "jusoor-workflow", input: jusoor, expected: json(computeMetrics(jusoor)) },
+    { name: "meridian-workflow", input: meridian, expected: json(computeMetrics(meridian)) },
     { name: "empty", input: { evaluations: [], findings: [] }, expected: json(computeMetrics({ evaluations: [], findings: [] })) },
   ];
   const rounding: MetricsInput = { evaluations: [{ evaluationState: "PASS" }, { evaluationState: "FAIL" }, { evaluationState: "UNKNOWN" }],
