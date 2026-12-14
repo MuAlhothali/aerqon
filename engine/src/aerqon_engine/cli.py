@@ -19,6 +19,7 @@ from .evaluate import EvaluationContextError, evaluate_assessment
 from .jsonsafe import BoundedJsonError, parse_bounded
 from .metrics import compute_metrics
 from .rules import RULE_PACKS, RULES
+from .sql_export import export_sql
 
 MAX_FILE_BYTES = 1_048_576
 MAX_COLLECTOR_BYTES = 16 * 1_048_576
@@ -39,6 +40,11 @@ def main(argv: list[str] | None = None) -> int:
     owner.add_argument("--at", help="Evaluation time (default: now, UTC).")
     owner.add_argument("--pack", choices=sorted(RULE_PACKS), default="aerqon-core-1.5")
     owner.add_argument("--evidence-out", type=Path, help="Also write the normalised evidence objects to this file.")
+    export = commands.add_parser("export-sql", help="Render an owner-account baseline and recheck as SQL for the AERQON database.")
+    export.add_argument("--baseline", type=Path, required=True)
+    export.add_argument("--recheck", type=Path, required=True)
+    export.add_argument("--assessment", required=True)
+    export.add_argument("--workspace", default="Owner AWS account")
     serve = commands.add_parser("serve", help="Run the HTTP service (requires the 'api' extra).")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -67,6 +73,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "import-aws":
         return _import_aws(args)
+    if args.command == "export-sql":
+        try:
+            documents = [json.loads(path.read_bytes()[: MAX_COLLECTOR_BYTES + 1].decode("utf-8")) for path in (args.baseline, args.recheck)]
+            print(export_sql(documents[0], documents[1], args.assessment, args.workspace), end="")
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError, EvaluationContextError) as error:
+            print(f"aerqon-engine: {error}", file=sys.stderr)
+            return 2
+        return 0
     try:
         import uvicorn
     except ImportError:

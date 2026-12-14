@@ -75,7 +75,7 @@ def import_collector(document: object, assessment_id: str) -> tuple[list[dict[st
     def add(service: str, resource_type: str, resource_id: str, name: str, region: str, api: str, fields: dict[str, Any],
             key: str, retrieval: str = "RETRIEVED", completeness: str = "COMPLETE", extra: list[str] | None = None) -> None:
         evidence.append({
-            "evidenceId": canonical([assessment_id, SOURCE_ID, resource_id, api, key]),
+            "evidenceId": canonical([assessment_id, SOURCE_ID, resource_id, api, key, collected_at]),
             "assessmentId": assessment_id, "sourceId": SOURCE_ID, "service": service, "resourceType": resource_type,
             "resourceId": resource_id, "resourceName": name or resource_id, "accountPlaceholder": masked, "region": region,
             "sourceApi": api, "observedAt": collected_at, "observedFields": fields, "expectedFields": sorted(fields),

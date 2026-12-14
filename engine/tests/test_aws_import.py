@@ -16,6 +16,7 @@ import pytest
 from aerqon_engine.aws_import import CollectorFormatError, evaluate_owner_evidence, import_collector, mask_account
 from aerqon_engine.cli import main
 from aerqon_engine.rules import RULE_PACKS
+from aerqon_engine.sql_export import export_sql, literal
 
 AWS_DOC_EXAMPLE_GROUP = {
     "IpPermissionsEgress": [{"IpProtocol": "-1", "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "UserIdGroupPairs": [], "PrefixListIds": []}],
@@ -160,3 +161,35 @@ def test_cli_report(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert {f["check"] for f in report["findings"]} == {
         "Open SSH access", "Open database ports", "Public storage bucket", "Publicly accessible database", "Unencrypted database storage"}
     assert (tmp_path / "evidence.json").exists()
+
+
+def test_recheck_evidence_ids_never_reuse_baseline_ids() -> None:
+    first, _ = import_collector(document(), "owner-test")
+    second, _ = import_collector(document(collectedAt="2026-12-16T10:00:00.000Z"), "owner-test")
+    assert not {e["evidenceId"] for e in first} & {e["evidenceId"] for e in second}
+
+
+def fixed_open_group(doc: dict) -> dict:
+    doc = copy.deepcopy(doc)
+    groups = doc["regions"]["me-central-1"]["DescribeSecurityGroups"]["ok"]["SecurityGroups"]
+    for group in groups:
+        if group["GroupId"] == "sg-0open":
+            for permission in group["IpPermissions"]:
+                permission["IpRanges"] = [{"CidrIp": "10.0.0.0/16"}]
+                permission["Ipv6Ranges"] = []
+    return doc
+
+
+def test_export_sql_resolves_only_with_passing_recheck() -> None:
+    sql = export_sql(document(), fixed_open_group(document(collectedAt="2026-12-15T11:00:00.000Z")), "owner-test", "Test account")
+    assert "'OWNER_ACCOUNT'" in sql and "123456789012" not in sql
+    assert sql.count("'VERIFIED_RESOLVED'") == 2   # open SSH and open database ports on sg-0open
+    assert "'STILL_OPEN'" in sql                    # database and bucket findings were not fixed
+
+
+def test_export_sql_refuses_mismatched_snapshots() -> None:
+    with pytest.raises(ValueError):
+        export_sql(document(), document(), "owner-test", "x")  # recheck not later
+    with pytest.raises(ValueError):
+        export_sql(document(), document(account="000000000000", collectedAt="2026-12-16T00:00:00.000Z"), "owner-test", "x")
+    assert literal("a'b") == "'a''b'" and literal(None) == "NULL" and literal([]) == "ARRAY[]::text[]"

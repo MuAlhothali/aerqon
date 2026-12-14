@@ -50,7 +50,7 @@ SELECT pg_temp.expect_rejected('an owner cannot mark an action RESOLVED (reporte
   $q$UPDATE remediation_action SET status = 'RESOLVED'$q$);
 SELECT pg_temp.expect_rejected('unknown evaluation states are refused',
   $q$INSERT INTO evaluation SELECT 9003, 'x', assessment_id, snapshot, rule_id, rule_version, resource_pk, 'PROBABLY_FINE', severity, confidence, diagnostic_code, rationale, evaluated_at FROM evaluation LIMIT 1$q$);
-SELECT pg_temp.expect_rejected('only synthetic assessments are accepted in this release',
+SELECT pg_temp.expect_rejected('unknown data classifications are refused',
   $q$INSERT INTO assessment VALUES ('real-1', 'x', 'aerqon-core-1.5', 'CUSTOMER', '000000000000', ARRAY['us-east-1'], 'x', 'x', now())$q$);
 ROLLBACK;
 

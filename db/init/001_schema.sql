@@ -72,7 +72,7 @@ CREATE TABLE assessment (
   assessment_id        TEXT PRIMARY KEY,
   workspace_name       TEXT NOT NULL,
   pack_id              TEXT NOT NULL REFERENCES rule_pack (pack_id),
-  classification       TEXT NOT NULL CHECK (classification = 'SYNTHETIC'),
+  classification       TEXT NOT NULL CHECK (classification IN ('SYNTHETIC', 'OWNER_ACCOUNT')),
   account_placeholder  TEXT NOT NULL,
   regions              TEXT[] NOT NULL,
   trigger_reason       TEXT NOT NULL,
