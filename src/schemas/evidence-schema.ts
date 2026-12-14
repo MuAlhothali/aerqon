@@ -5,7 +5,7 @@ const forbidden = new Set(["__proto__", "prototype", "constructor"]);
 type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
 const stringFields = ["evidenceId", "assessmentId", "sourceId", "service", "resourceType", "resourceId", "resourceName", "accountPlaceholder", "region", "sourceApi", "observedAt"] as const;
 const allowed = new Set<string>([...stringFields, "observedFields", "expectedFields", "completeness", "retrievalState", "validationState", "limitations"]);
-const booleanFields = ["publicAccessBlockEnabled", "isPublic", "defaultEncryptionEnabled", "publiclyAccessible", "storageEncrypted"];
+const booleanFields = ["publicAccessBlockEnabled", "isPublic", "defaultEncryptionEnabled", "publiclyAccessible", "storageEncrypted", "noAddressIngress"];
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);

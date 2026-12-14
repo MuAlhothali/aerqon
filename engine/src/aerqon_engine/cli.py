@@ -2,22 +2,26 @@
 
     aerqon-engine rules
     aerqon-engine assess evidence.json --assessment ID --at 2026-09-09T01:00:00.000Z
+    aerqon-engine import-aws aerqon-evidence-123456789012-*.json --assessment my-review
     aerqon-engine serve --host 127.0.0.1 --port 8000
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import sys
 from pathlib import Path
 
+from .aws_import import PLAIN_NAMES, CollectorFormatError, evaluate_owner_evidence, import_collector, mask_account
 from .evaluate import EvaluationContextError, evaluate_assessment
 from .jsonsafe import BoundedJsonError, parse_bounded
 from .metrics import compute_metrics
 from .rules import RULE_PACKS, RULES
 
 MAX_FILE_BYTES = 1_048_576
+MAX_COLLECTOR_BYTES = 16 * 1_048_576
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,6 +33,12 @@ def main(argv: list[str] | None = None) -> int:
     assess.add_argument("--assessment", required=True)
     assess.add_argument("--at", required=True, help="Evaluation time, e.g. 2026-09-09T01:00:00.000Z")
     assess.add_argument("--pack", choices=sorted(RULE_PACKS), help="Pin the assessment to a rule pack (default: all rules).")
+    owner = commands.add_parser("import-aws", help="Evaluate a read-only collector file from your own AWS account.")
+    owner.add_argument("file", type=Path)
+    owner.add_argument("--assessment", required=True)
+    owner.add_argument("--at", help="Evaluation time (default: now, UTC).")
+    owner.add_argument("--pack", choices=sorted(RULE_PACKS), default="aerqon-core-1.5")
+    owner.add_argument("--evidence-out", type=Path, help="Also write the normalised evidence objects to this file.")
     serve = commands.add_parser("serve", help="Run the HTTP service (requires the 'api' extra).")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -55,12 +65,47 @@ def main(argv: list[str] | None = None) -> int:
                   "metrics": compute_metrics(evaluations, findings)}
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return 0
+    if args.command == "import-aws":
+        return _import_aws(args)
     try:
         import uvicorn
     except ImportError:
         print("aerqon-engine: install the 'api' extra to serve HTTP.", file=sys.stderr)
         return 2
     uvicorn.run("aerqon_engine.api:app", host=args.host, port=args.port, server_header=False)
+    return 0
+
+
+def _import_aws(args: argparse.Namespace) -> int:
+    try:
+        raw = args.file.read_bytes()[: MAX_COLLECTOR_BYTES + 1]
+        if len(raw) > MAX_COLLECTOR_BYTES:
+            raise CollectorFormatError("Collector file exceeds 16 MiB.")
+        document = json.loads(raw.decode("utf-8"))
+        evidence, notes = import_collector(document, args.assessment)
+        at = args.at or dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        evaluations = evaluate_owner_evidence(evidence, args.assessment, at, list(RULE_PACKS[args.pack]))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, CollectorFormatError, EvaluationContextError) as error:
+        print(f"aerqon-engine: {error}", file=sys.stderr)
+        return 2
+    if args.evidence_out:
+        args.evidence_out.write_text(json.dumps(evidence, indent=1, ensure_ascii=False), encoding="utf-8")
+    names = {(e["resourceId"], e["region"]): e["resourceName"] for e in evidence}
+    rows = [{"check": PLAIN_NAMES[e["ruleId"]], "ruleId": e["ruleId"], "state": e["evaluationState"],
+             "resource": names.get((e["resource"]["resourceId"], e["resource"]["region"]), e["resource"]["resourceId"]),
+             "resourceId": e["resource"]["resourceId"], "region": e["resource"]["region"], "diagnostic": e["diagnosticCode"]}
+            for e in evaluations if e["evaluationState"] != "NOT_APPLICABLE"]
+    findings = [{"severity": e["severity"], "remediationState": "OPEN", "detectedAt": e["evaluatedAt"],
+                 "evidenceFreshness": "FRESH", "origin": "BASELINE"} for e in evaluations if e["evaluationState"] == "FAIL"]
+    states: dict[str, int] = {}
+    for row in rows:
+        states[row["state"]] = states.get(row["state"], 0) + 1
+    report = {"labels": ["OWNER ACCOUNT", "READ-ONLY COLLECTION", "REAL CONFIGURATION DATA", "NOT A COMPLIANCE CERTIFICATION"],
+              "account": mask_account(document["account"]), "collectedAt": document["collectedAt"], "evaluatedAt": at,
+              "rulePack": args.pack, "evidenceCount": len(evidence), "resourceCount": len(names), "states": dict(sorted(states.items())),
+              "findings": [row for row in rows if row["state"] == "FAIL"], "notes": notes, "evaluations": rows,
+              "metrics": compute_metrics(evaluations, findings)}
+    print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 
 

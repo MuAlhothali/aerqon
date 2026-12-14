@@ -58,6 +58,40 @@ jobs:
       # Includes the cross-language parity contract shared with the console.
       - run: pytest -W error
 
+  database:
+    name: Database (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: aerqon
+          POSTGRES_USER: aerqon
+          POSTGRES_PASSWORD: ci_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aerqon -d aerqon" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: aerqon
+      PGPASSWORD: ci_only
+      PGDATABASE: aerqon
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - run: psql -v ON_ERROR_STOP=1 -f db/init/001_schema.sql
+      - run: psql -v ON_ERROR_STOP=1 -f db/init/002_seed.sql
+      - run: POSTGRES_USER=aerqon POSTGRES_DB=aerqon AERQON_READER_PASSWORD=ci_reader sh db/init/003_roles.sh
+      # Every trust rule must be refused by the database itself.
+      - run: psql -v ON_ERROR_STOP=1 -f db/tests/trust-rules.sql
+      - run: psql -v ON_ERROR_STOP=1 -f db/queries/showcase.sql > /dev/null
+      # The viewer role can read but never write.
+      - run: |
+          PGUSER=aerqon_reader PGPASSWORD=ci_reader psql -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM v_findings"
+          if PGUSER=aerqon_reader PGPASSWORD=ci_reader psql -c "DELETE FROM finding" 2>/dev/null; then echo "reader could write" && exit 1; fi
+
   docker:
     name: Container images
     runs-on: ubuntu-latest
@@ -69,6 +103,7 @@ jobs:
           persist-credentials: false
       - run: docker compose up --build --detach --wait --wait-timeout 180
       - run: curl --fail --silent http://127.0.0.1:8000/health
+      - run: docker compose exec -T db psql -U aerqon -d aerqon -v ON_ERROR_STOP=1 -f - < db/tests/trust-rules.sql
       - run: curl --fail --silent --head http://127.0.0.1:3000/ | grep -i "content-security-policy"
       - if: always()
         run: docker compose logs && docker compose down
