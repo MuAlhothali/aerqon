@@ -4,6 +4,7 @@ import { findingTitle } from "./finding-detail";
 import { ruleArabic, ruleQuestions, translate, type Language, type MessageKey } from "./i18n";
 import { Meta, Status, Technical, formatLimitations } from "./primitives";
 import { workflowMetrics, type Ratio } from "../application/metrics";
+import { pick, useWorkspaceProfile } from "./workspace-profile";
 
 export type ReportKind = "executive" | "technical" | "package" | "recheck";
 const copy = {
@@ -139,16 +140,17 @@ function ComparisonRegister({ model, language }: { model: PrototypeProjection; l
 
 export function ReportView({ model, kind, language }: { model: PrototypeProjection; kind: ReportKind; language: Language }) {
   const t = (key: MessageKey) => translate(language, key);
+  const profile = useWorkspaceProfile();
   const report = model.reports.find((item) => item.id === kind)!;
   const title = t(kind === "recheck" ? "recheckReport" : kind);
   const findings = (kind === "executive" ? model.actions : model.details).filter((detail) => report.findingIds.includes(detail.finding.findingId));
   const intro = kind === "package" ? t("evidencePackageIntro") : text(language, `${kind}Intro`);
   const register = { executive: "decisionRegister", technical: "technicalRegister", package: "questionRegister", recheck: "recheckRegister" } as const;
   return <article className={`report-document report-${kind}`} aria-label={title}>
-    <header className="report-header"><div><span className="wordmark">AERQON<span> / CLOUD</span></span><p>{t("company")} · {t("review")}</p></div><div className="report-classification">DEMO DATA<br />SYNTHETIC ENVIRONMENT<br />NOT CUSTOMER DATA</div></header>
+    <header className="report-header"><div><span className="wordmark">AERQON<span> / CLOUD</span></span><p>{pick(profile.name, language)} · {pick(profile.review, language)}</p></div><div className="report-classification">DEMO DATA<br />SYNTHETIC ENVIRONMENT<br />NOT CUSTOMER DATA</div></header>
     <p className="eyebrow">{t("product")}</p><h2>{title}</h2><p className="report-intro">{intro}</p>
     <dl className="metadata-grid"><Meta label={text(language, "assessmentId")}><Technical>{model.baseline.assessment.assessmentId}</Technical></Meta><Meta label={t("generated")}><Technical>{report.generatedAt}</Technical></Meta>
-      <Meta label={t("baseline")}><Technical>{model.baseline.generatedAt}</Technical></Meta><Meta label={t("scope")}>{t("scopedesc")}</Meta></dl>
+      <Meta label={t("baseline")}><Technical>{model.baseline.generatedAt}</Technical></Meta><Meta label={t("scope")}>{pick(profile.scope, language)}</Meta></dl>
     <div className="report-summary"><div><strong>{findings.length}</strong><span>{text(language, "records")}</span></div><div><strong>{model.summary.resolved}</strong><span>{t("resolved")}</span></div><div><strong>{model.summary.open + model.summary.inProgress + model.summary.reopened}</strong><span>{t("pending")}</span></div></div>
     {(kind === "executive" || kind === "recheck") && <ReportMetrics model={model} language={language} />}
     <p className="report-note">{t("resolutionNote")}</p><section className="report-section"><h3 className="report-section-title">{text(language, register[kind])}</h3>

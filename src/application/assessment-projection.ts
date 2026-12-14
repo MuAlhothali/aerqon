@@ -34,8 +34,8 @@ export function projectCoverage(evaluations: readonly RuleEvaluation[], validati
   return Object.freeze({ counts: Object.freeze(counts), total: evaluations.length, validationFailures });
 }
 
-export function projectRuleManifest(): AssessmentProjection["ruleManifest"] {
-  return Object.freeze(Object.values(ruleDefinitions).sort((a, b) => compareText(a.ruleId, b.ruleId)).map((rule) => Object.freeze({
+export function projectRuleManifest(ruleIds: readonly string[] = Object.keys(ruleDefinitions)): AssessmentProjection["ruleManifest"] {
+  return Object.freeze(Object.values(ruleDefinitions).filter((rule) => ruleIds.includes(rule.ruleId)).sort((a, b) => compareText(a.ruleId, b.ruleId)).map((rule) => Object.freeze({
     ruleId: rule.ruleId, version: rule.version, title: rule.title, service: rule.service,
     applicableResourceType: rule.applicableResourceType, requiredEvidence: rule.requiredEvidence,
     defaultSeverity: rule.defaultSeverity, knownLimitations: rule.knownLimitations,

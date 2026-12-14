@@ -1,6 +1,11 @@
+import { buildJusoorDemo } from "../demo/jusoor-demo";
 import { buildProductDemo } from "../demo/product-demo";
-import { ProductConsole } from "../presentation/product-console";
+import { WorkspaceConsole } from "../presentation/workspace-console";
+import { jusoorProfile, northstarProfile } from "../presentation/workspace-profile";
 
 export default function Home() {
-  return <ProductConsole model={buildProductDemo()} />;
+  return <WorkspaceConsole workspaces={[
+    { profile: northstarProfile, model: buildProductDemo() },
+    { profile: jusoorProfile, model: buildJusoorDemo() },
+  ]} />;
 }

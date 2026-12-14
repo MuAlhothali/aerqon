@@ -65,6 +65,13 @@ export const messages = {
   hours: ["hours", "ساعة"], hoursShort: ["h", " س"], notAvailable: ["Not available", "غير متاح"],
   applicableEvaluations: ["Applicable evaluations", "التقييمات المنطبقة"], openHighSeverity: ["Open high-severity findings", "ملاحظات عالية الشدة مفتوحة"],
   metricsDisclaimer: ["Derived from this synthetic assessment's evaluations and verified workflow. Not a posture score, benchmark or customer result. The Python engine computes identical values.", "مشتقة من نتائج هذا التقييم الاصطناعي وسير التحقق فيه. ليست درجة أمان أو مقارنة معيارية أو نتيجة عميل. يحسب محرك بايثون القيم نفسها."],
+  frameworks: ["Frameworks", "الأطر المرجعية"],
+  frameworksIntro: ["How each AERQON rule's evidence relates to published control catalogues. Alignment is informative: it is not a compliance assessment, certification or attestation.", "كيف ترتبط أدلة كل قاعدة في AERQON بضوابط الأطر المنشورة. هذا الربط إرشادي، وليس تقييم امتثال أو شهادة أو إقرارًا."],
+  frameworkAlignment: ["Framework alignment", "الارتباط بالأطر المرجعية"], alignmentMatrix: ["Rule-to-control alignment", "ربط القواعد بالضوابط"],
+  mappedControls: ["mapped controls", "ضوابط مرتبطة"], failingEvidence: ["with failing evidence", "بأدلة غير مستوفية"], passingEvidence: ["with passing evidence only", "بأدلة مستوفية فقط"], inconclusiveEvidence: ["without conclusive evidence", "دون أدلة حاسمة"],
+  EQUIVALENT: ["Equivalent", "مكافئ"], RELATED: ["Related", "ذو صلة"], uncertainChecks: ["Uncertain", "غير حاسم"],
+  alignmentDisclaimer: ["AWS and CIS identifiers are taken from the AWS Security Hub documentation. NIST and NCA ECC-2:2024 references are interpretive and are not endorsed by NIST or the National Cybersecurity Authority.", "معرّفات AWS وCIS مأخوذة من توثيق AWS Security Hub. مراجع NIST وضوابط ECC-2:2024 تفسيرية، وليست معتمدة من NIST أو الهيئة الوطنية للأمن السيبراني."],
+  workspaceSwitch: ["Switch workspace", "تبديل مساحة العمل"], rulePack: ["Rule pack", "حزمة القواعد"], viewFrameworks: ["View frameworks", "عرض الأطر"],
   quickSearch: ["Quick search", "بحث سريع"], quickSearchHint: ["Jump to a page or finding", "انتقل إلى صفحة أو ملاحظة"], pages: ["Pages", "الصفحات"], noMatches: ["No matches", "لا توجد نتائج"],
 } as const;
 export type MessageKey = keyof typeof messages;
@@ -90,6 +97,7 @@ export const ruleQuestions: Record<string, string> = {
   "S3-002": "Is default bucket encryption configured?",
   "RDS-001": "Is the DB instance configured as publicly accessible?",
   "RDS-002": "Is DB storage encryption enabled?",
+  "SG-003": "Is a database port open to every address?",
 };
 
 export function sourceCount(language: Language, count: number): string {
@@ -103,6 +111,7 @@ export function sourceCount(language: Language, count: number): string {
 export const ruleArabic: Record<string, { title: string; action: string; condition: string; why: string; limitation: string; question: string }> = {
   "SG-001": { title: "وصول SSH غير مقيّد", action: "قيّد الوصول الإداري عبر SSH بعناوين الإدارة المعتمدة أو أزل قاعدة الدخول.", condition: "تؤكد أدلة حديثة غياب الوصول إلى TCP/22 من نطاق IPv4 أو IPv6 غير مقيّد.", why: "قد يزيد انكشاف الوصول الإداري عبر SSH من سطح الهجوم.", limitation: "لم يُقيَّم ارتباط أحمال العمل أو قابلية الوصول الفعلية عبر الشبكة.", question: "هل الوصول الإداري عبر SSH غير مقيّد؟" },
   "SG-002": { title: "دخول غير مقيّد لجميع البروتوكولات", action: "قيّد البروتوكولات ونطاقات المصادر بالحد الأدنى اللازم.", condition: "تؤكد إعادة التحقق غياب قاعدة تسمح بجميع البروتوكولات من مصدر غير مقيّد.", why: "السماح غير المقيّد بجميع البروتوكولات يوسّع سطح الهجوم.", limitation: "لا يثبت ذلك ارتباط مورد فعلي أو إمكانية الوصول إليه عبر الإنترنت.", question: "هل تسمح مجموعة الأمان بدخول غير مقيّد لجميع البروتوكولات؟" },
+  "SG-003": { title: "منافذ قواعد البيانات مفتوحة لجميع العناوين", action: "قيّد منافذ قواعد البيانات بشبكات التطبيق أو بمجموعات أمان محددة، ولا تفتحها لـ 0.0.0.0/0 أو ::/0.", condition: "تؤكد أدلة حديثة أن منافذ قواعد البيانات (1433 و1434 و3306 و5432) لا تقبل دخولًا من نطاق IPv4 أو IPv6 كامل.", why: "إتاحة منفذ قاعدة البيانات لأي مصدر قد تزيد انكشاف البيانات المخزنة.", limitation: "لا يثبت ذلك وجود قاعدة بيانات تستمع على المنفذ أو قابلية الوصول الفعلية.", question: "هل منفذ قاعدة البيانات مفتوح لجميع العناوين؟" },
   "S3-001": { title: "مؤشرات وصول عام إلى الحاوية", action: "راجع سياسة الحاوية وضوابط الوصول العام.", condition: "تتوفر أدلة مكتملة لحالة السياسة وحظر الوصول العام، وتكون isPublic مساوية لـfalse.", why: "قد تتيح الحاويات العامة الوصول إلى البيانات.", limitation: "تعطيل حظر الوصول العام وحده لا يثبت أن الحاوية متاحة للعامة.", question: "هل تؤكد الأدلة مؤشرات وصول عام إلى الحاوية؟" },
   "S3-002": { title: "إعداد التشفير الافتراضي للحاوية", action: "اضبط التشفير الافتراضي للحاوية.", condition: "ترصد إعادة التحقق تفعيل التشفير الافتراضي بأدلة مكتملة.", why: "يدعم التشفير الافتراضي متطلبات حماية البيانات.", limitation: "قاعدة اصطناعية مبسطة؛ رفض الوصول لا يعني غياب التشفير.", question: "هل تم ضبط التشفير الافتراضي للحاوية؟" },
   "RDS-001": { title: "تفعيل إعداد الوصول العام لقاعدة البيانات", action: "عطّل إعداد الوصول العام ما لم توجد حاجة معتمدة إليه.", condition: "ترصد إعادة التحقق أن PubliclyAccessible تساوي false.", why: "قد يزيد إعداد الوصول العام من أهمية مراجعة الانكشاف.", limitation: "المثيل مُعدّ للوصول العام؛ لم تثبت قابلية الوصول الفعلية إليه عبر الشبكة.", question: "هل مثيل قاعدة البيانات مُعدّ للوصول العام؟" },

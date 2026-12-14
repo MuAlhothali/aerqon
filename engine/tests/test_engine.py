@@ -5,6 +5,7 @@ import pytest
 from aerqon_engine import EvaluationContextError, MetricsError, compute_metrics, evaluate_assessment, evaluate_rule
 from aerqon_engine.evaluate import cidr_range, covers_address_family
 from aerqon_engine.jsonsafe import BoundedJsonError, copy_bounded_json, is_timestamp, parse_bounded, utf16_length
+from aerqon_engine.rules import RULE_PACKS, RULES
 
 CONTEXT = {"assessmentId": "a-1", "evaluatedAt": "2026-09-09T01:00:00.000Z", "inScope": True}
 
@@ -108,7 +109,8 @@ class TestTrustInvariants:
 
 class TestNorthstar:
     def test_assessment_reproduces_the_documented_baseline(self, northstar_evidence: list[dict]) -> None:
-        evaluations = evaluate_assessment(northstar_evidence, "assessment-northstar-baseline", "2026-09-09T01:00:00.000Z")
+        evaluations = evaluate_assessment(northstar_evidence, "assessment-northstar-baseline", "2026-09-09T01:00:00.000Z",
+                                          rule_ids=RULE_PACKS["aerqon-core-1.4"])
         failed = sorted((e["ruleId"], e["resource"]["resourceId"]) for e in evaluations if e["evaluationState"] == "FAIL")
         assert failed == [
             ("RDS-001", "northstar-demo-prod-db"), ("RDS-002", "northstar-demo-legacy-db"),
@@ -128,3 +130,28 @@ class TestMetrics:
         metrics = compute_metrics([], [])
         assert metrics["conclusiveCoverage"]["percent"] is None
         assert metrics["meanHoursToVerifiedResolution"] is None
+
+
+class TestDatabasePorts:
+    def test_full_catalog_also_flags_database_exposure_on_the_all_protocol_group(self, northstar_evidence: list[dict]) -> None:
+        evaluations = evaluate_assessment(northstar_evidence, "assessment-northstar-baseline", "2026-09-09T01:00:00.000Z")
+        failed = {(e["ruleId"], e["resource"]["resourceId"]) for e in evaluations if e["evaluationState"] == "FAIL"}
+        assert ("SG-003", "sg-demo-all") in failed
+        assert not any(rule == "SG-003" and resource != "sg-demo-all" for rule, resource in failed)
+
+    def test_split_ranges_never_combine_across_ports(self) -> None:
+        a = {**sg("0.0.0.0/1"), "evidenceId": "a", "observedFields": {"protocol": "tcp", "fromPort": 5432, "cidr": "0.0.0.0/1"}}
+        b = {**sg("128.0.0.0/1"), "evidenceId": "b", "observedFields": {"protocol": "tcp", "fromPort": 3306, "cidr": "128.0.0.0/1"}}
+        assert evaluate_rule("SG-003", [a, b], CONTEXT)["evaluationState"] == "PASS"
+        b["observedFields"]["fromPort"] = 5432
+        assert evaluate_rule("SG-003", [a, b], CONTEXT)["evaluationState"] == "FAIL"
+
+    def test_pinned_manifest_is_validated(self, northstar_evidence: list[dict]) -> None:
+        for bad in ([], ["SG-001", "SG-001"], ["XX-1"]):
+            with pytest.raises(EvaluationContextError):
+                evaluate_assessment(northstar_evidence, "a", CONTEXT["evaluatedAt"], rule_ids=bad)
+
+    def test_packs_mirror_the_catalog(self) -> None:
+        assert sorted(RULE_PACKS["aerqon-core-1.5"]) == sorted(RULES)
+        assert "SG-003" not in RULE_PACKS["aerqon-core-1.4"]
+

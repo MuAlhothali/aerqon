@@ -66,7 +66,7 @@ test("narrow English and Arabic layouts contain overflow within tables/navigatio
   await page.setViewportSize({ width: 390, height: 844 });
   for (const language of ["en", "ar"]) {
     await page.getByLabel("Language").selectOption(language);
-    for (const index of [0, 1, 2, 3, 4, 5, 6, 7]) {
+    for (const index of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
       await page.locator(".mobile-menu-toggle").click();
       await page.locator("nav button").nth(index).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -125,7 +125,7 @@ test("premium review surfaces retain layout across language, theme and viewport"
       await page.getByLabel("Language", { exact: true }).selectOption(language);
       for (const theme of ["light", "dark"]) {
         await page.getByLabel(language === "ar" ? "المظهر" : "Theme", { exact: true }).selectOption(theme);
-        for (let index = 0; index < 8; index++) {
+        for (let index = 0; index < 9; index++) {
           if (width <= 800) await page.locator(".mobile-menu-toggle").click();
           await page.locator("nav button").nth(index).click();
           await expect(page.locator("main h1")).toBeFocused();
@@ -142,7 +142,7 @@ test("200 percent text sizing keeps core controls and evidence usable", async ({
   await page.addStyleTag({ content: ":root { font-size:32px!important; }" });
   for (const language of ["en", "ar"]) {
     await page.getByLabel("Language", { exact: true }).selectOption(language);
-    for (const index of [0, 1, 2, 3, 4, 5, 6]) {
+    for (const index of [0, 1, 2, 3, 4, 5, 6, 7]) {
       await page.locator("nav button").nth(index).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${language}/${index}`).toBe(true);
     }

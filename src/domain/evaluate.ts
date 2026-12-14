@@ -87,20 +87,30 @@ function coversAddressFamily(ranges: readonly CidrRange[]): boolean {
   });
 }
 
-type IngressCheck = { kind: "INVALID" | "MISSING" | "IRRELEVANT" } | { kind: "RELEVANT"; range: CidrRange };
-function ingressCheck(ruleId: SupportedRuleId, fields: Readonly<Record<string, unknown>>): IngressCheck {
+// Ports each network rule inspects. SG-002 inspects all-protocol ingress only.
+// SG-003 uses the database ports in the AWS Security Hub EC2.19 high-risk list.
+export const databasePorts = Object.freeze([1433, 1434, 3306, 5432] as const);
+const inspectedPorts: Readonly<Record<"SG-001" | "SG-002" | "SG-003", readonly number[]>> = Object.freeze({ "SG-001": [22], "SG-002": [], "SG-003": databasePorts });
+
+// Each relevant ingress record exposes a source range to a set of inspected
+// ports. Coverage is computed per port, so 0.0.0.0/1 on 5432 plus
+// 128.0.0.0/1 on 3306 never combine into a single unrestricted port.
+type IngressCheck = { kind: "INVALID" | "MISSING" | "IRRELEVANT" } | { kind: "RELEVANT"; range: CidrRange; ports: readonly number[] };
+function ingressCheck(ruleId: "SG-001" | "SG-002" | "SG-003", fields: Readonly<Record<string, unknown>>): IngressCheck {
   if (!Object.hasOwn(fields, "protocol") || !Object.hasOwn(fields, "cidr")) return { kind: "MISSING" };
   const protocol = protocolNumber(fields.protocol);
   const range = cidrRange(fields.cidr);
   if (protocol === undefined || !range) return { kind: "INVALID" };
-  if (protocol === -1) return { kind: "RELEVANT", range };
+  const targets = inspectedPorts[ruleId];
+  if (protocol === -1) return { kind: "RELEVANT", range, ports: ruleId === "SG-002" ? [-1] : targets };
   if (ruleId === "SG-002" || protocol !== 6) return { kind: "IRRELEVANT" };
   if (!Object.hasOwn(fields, "fromPort")) return { kind: "MISSING" };
   // Legacy Phase 2 single-port shape: fromPort with no toPort denotes one port.
   const from = fields.fromPort;
   const to = Object.hasOwn(fields, "toPort") ? fields.toPort : from;
   if (typeof from !== "number" || typeof to !== "number" || !Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > 65535 || from > to) return { kind: "INVALID" };
-  return from <= 22 && to >= 22 ? { kind: "RELEVANT", range } : { kind: "IRRELEVANT" };
+  const ports = targets.filter((port) => from <= port && to >= port);
+  return ports.length ? { kind: "RELEVANT", range, ports } : { kind: "IRRELEVANT" };
 }
 
 export function evaluateRule(ruleId: SupportedRuleId, input: readonly unknown[], context: EvaluationContext): RuleEvaluation {
@@ -158,11 +168,13 @@ export function evaluateRule(ruleId: SupportedRuleId, input: readonly unknown[],
   if (!evidence.length) return result("NOT_APPLICABLE", "IRRELEVANT_EVIDENCE", "No supplied observation matches this rule's service, resource type and required API contract.");
 
   let check: Check;
-  if (ruleId === "SG-001" || ruleId === "SG-002") {
+  if (ruleId === "SG-001" || ruleId === "SG-002" || ruleId === "SG-003") {
     const checks = evidence.map((item) => ingressCheck(ruleId, item.observedFields));
-    const ranges = checks.flatMap((item) => item.kind === "RELEVANT" ? [item.range] : []);
+    const relevant = checks.flatMap((item) => item.kind === "RELEVANT" ? [item] : []);
+    const ports = [...new Set(relevant.flatMap((item) => item.ports))].sort((a, b) => a - b);
+    const exposed = ports.some((port) => coversAddressFamily(relevant.filter((item) => item.ports.includes(port)).map((item) => item.range)));
     check = checks.some((item) => item.kind === "INVALID") ? "INVALID" : checks.some((item) => item.kind === "MISSING") ? "MISSING"
-      : coversAddressFamily(ranges) ? "VIOLATION" : "COMPLIANT";
+      : exposed ? "VIOLATION" : "COMPLIANT";
   } else {
     // Scalar fields must agree across all observations of the same API.
     const boolean = (api: string, key: string): boolean | "MISSING" | "INVALID" => {

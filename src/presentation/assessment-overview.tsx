@@ -2,12 +2,14 @@ import type { FindingDetailProjection, PrototypeProjection } from "../applicatio
 import { translate, type Language, type MessageKey } from "./i18n";
 import { findingTitle } from "./finding-detail";
 import { Status, Technical } from "./primitives";
+import { FrameworkSummaryRow } from "./framework-alignment";
+import { pick, useWorkspaceProfile } from "./workspace-profile";
 import { Card, ControlMatrix, EvaluationDonut, KpiRow, RemediationDonut, ServiceBars, SnapshotComparison, VerificationFunnel } from "./dashboard";
 
 interface Props {
   model: PrototypeProjection; language: Language;
   onFinding: (detail: FindingDetailProjection) => void;
-  onNavigate: (view: "actions" | "findings" | "recheck" | "coverage") => void;
+  onNavigate: (view: "actions" | "findings" | "recheck" | "coverage" | "frameworks") => void;
 }
 
 // Assessment dashboard: figures first, prose last. Every number is computed
@@ -15,6 +17,7 @@ interface Props {
 export function AssessmentOverview({ model, language, onFinding, onNavigate }: Props) {
   const t = (key: MessageKey) => translate(language, key);
   const ar = language === "ar";
+  const profile = useWorkspaceProfile();
   const verified = model.details.filter((item) => item.verification === "VERIFIED_RESOLVED");
   const queue = model.actions.filter((d) => d.finding.remediationState !== "RESOLVED");
   const resources = new Set(model.baseline.evidence.map((item) => [item.accountPlaceholder, item.region, item.service, item.resourceType, item.resourceId].join("|"))).size;
@@ -25,7 +28,7 @@ export function AssessmentOverview({ model, language, onFinding, onNavigate }: P
   ];
   return <div className="dashboard">
     <section className="dash-context" aria-label={t("overview")}>
-      <div className="dash-context-title"><h2>{t("review")}</h2>
+      <div className="dash-context-title"><h2>{pick(profile.review, language)}</h2>
         <span><bdi dir="ltr" className="technical">{model.baseline.generatedAt.slice(0, 10)} → {model.current.generatedAt.slice(0, 10)}</bdi></span></div>
       <dl className="dash-context-facts">{context.map(([value, label]) => <div key={label}><dt>{label}</dt><dd><bdi dir="ltr">{value}</bdi></dd></div>)}</dl>
     </section>
@@ -66,6 +69,8 @@ export function AssessmentOverview({ model, language, onFinding, onNavigate }: P
         </Card>
       </div>
     </div>
+
+    <FrameworkSummaryRow projection={model.current} language={language} onOpen={() => onNavigate("frameworks")} />
 
     <div className="dash-grid dash-grid-two">
       <ServiceBars model={model} language={language} />

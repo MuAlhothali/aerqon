@@ -5,15 +5,26 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 
 ## [Unreleased]
 
-### Changed
+## [1.5.0] - 2026-12-14
 
-- **The Assessment page is a dashboard.** Six KPI tiles (confirmed findings, open high severity, verified resolution, conclusive coverage, evidence gaps, mean time to verified resolution), an evaluation-results donut, baseline vs recheck bars, a remediation donut, a control matrix (every resource against every rule, switchable between baseline and recheck, failed cells open their finding), verification stages, the active remediation queue and findings by service. Every figure is computed from the projections. Charts carry text labels and counts, so no state is shown by color alone.
-- The assurance chain and the separate metrics panel are folded into the dashboard.
-- Arabic copy reviewed: plural units under counts (فحوص، عمليات رصد), "عمليات الرصد" for observations so it no longer collides with findings (الملاحظات), "المُراجِع" for reviewer, and a repeated phrase removed.
+A second synthetic workspace, a seventh rule and an informative mapping to published control catalogues. Still a local synthetic prototype; nothing here is a compliance claim.
 
 ### Added
 
+- **SG-003 v1.0.0 — unrestricted database-port ingress.** Flags TCP or all-protocol ingress to 1433, 1434, 3306 or 5432 (the database subset of the AWS Security Hub EC2.19 high-risk port list) when the combined source ranges cover the whole IPv4 or IPv6 space. Coverage is computed **per port**, so `0.0.0.0/1` on 5432 plus `128.0.0.0/1` on 3306 never combine into a false FAIL, while the same split on one port does fail. Implemented in TypeScript and Python and pinned by the parity contract.
+- **Rule packs.** An assessment pins the rules it evaluates (`ruleIds` pipeline option; `aerqon-core-1.4` and `aerqon-core-1.5`). Adding a rule to the catalogue never silently rewrites an earlier assessment: Northstar stays on the six-control pack and keeps its documented figures. The Python engine accepts the same pin (`rule_ids`, `"ruleIds"` in the HTTP API, `--pack` in the CLI) and validates it.
+- **JUSOOR workspace.** A synthetic AWS model of the JUSOOR graduation-project platform (Next.js, NestJS, PostgreSQL 16, S3) assessed under `aerqon-core-1.5`. Its PostgreSQL security group mirrors the project's `docker-compose` `5432:5432` publication; the fix is verified only by fresh PASS evidence. It also shows split-range SSH staying open, denied evidence staying out of findings and partial S3 evidence not resolving a finding.
+- **Workspace switcher** in the sidebar. Each workspace keeps its own projection and the console remounts on switch, so no view state leaks between assessments.
+- **Frameworks view and dashboard panel.** Every rule is aligned to AWS Foundational Security Best Practices, CIS AWS Foundations Benchmark v5.0.0, NIST SP 800-53 Rev. 5 and NCA ECC-2:2024, marked as equivalent, partial or related. Per framework the console counts mapped controls with failing evidence, with passing evidence only and without conclusive evidence. NOT_APPLICABLE pairs are never counted as passing. NCA and NIST references are labelled interpretive and not endorsed.
+- Parity contract grows from 428 to 695 cases (ten database-port edge cases, the JUSOOR baseline and recheck, and the JUSOOR metrics).
 - **CSV export** of the control matrix for the selected snapshot. Every cell is quoted, and cells that start with `=`, `+`, `-`, `@`, tab or carriage return are prefixed so spreadsheet apps cannot run them as formulas (CSV injection).
+
+### Changed
+
+- Workspace name, review trigger and scope now come from a workspace profile instead of fixed Northstar copy, in English and Arabic.
+- **The Assessment page is a dashboard.** Six KPI tiles (confirmed findings, open high severity, verified resolution, conclusive coverage, evidence gaps, mean time to verified resolution), an evaluation-results donut, baseline vs recheck bars, a remediation donut, a control matrix (every resource against every rule, switchable between baseline and recheck, failed cells open their finding), verification stages, the active remediation queue and findings by service. Every figure is computed from the projections. Charts carry text labels and counts, so no state is shown by color alone.
+- The assurance chain and the separate metrics panel are folded into the dashboard.
+- Arabic copy reviewed: plural units under counts (فحوص، عمليات رصد), "عمليات الرصد" for observations so it no longer collides with findings (الملاحظات), "المُراجِع" for reviewer, and a repeated phrase removed.
 
 ### Security
 

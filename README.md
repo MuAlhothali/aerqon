@@ -6,7 +6,7 @@ Cloud security evidence and remediation assurance for small SaaS teams using AWS
 
 AERQON turns supplied cloud configuration observations into an explainable remediation plan and verifies fixes only with fresh, matching evidence. Detection is not verification: a reported fix alone never resolves a finding.
 
-**Current release: [v1.4.0](https://github.com/MuAlhothali/aerqon/releases/tag/v1.4.0)** · [Changelog](CHANGELOG.md)
+**Current release: [v1.5.0](https://github.com/MuAlhothali/aerqon/releases/tag/v1.5.0)** · [Changelog](CHANGELOG.md)
 
 It is a **local synthetic prototype**. It is not another connected scanner. Commercial demand, customer adoption and production readiness are not validated.
 
@@ -34,7 +34,10 @@ Evidence → validation → evaluation → prioritization → action → recheck
 | Capability | Status |
 | --- | --- |
 | Three synthetic source adapters (direct AWS format, Security Hub format, Prowler format) | Implemented |
-| Six versioned configuration rules with seven distinct evaluation states | Implemented |
+| Seven versioned configuration rules (including SG-003 database ports) with seven distinct evaluation states | Implemented |
+| Rule packs: each assessment pins the rules it evaluates (`aerqon-core-1.4`, `aerqon-core-1.5`) | Implemented |
+| Two synthetic workspaces: Northstar SaaS and the JUSOOR platform, with a workspace switcher | Implemented |
+| Framework alignment view: AWS FSBP, CIS AWS v5.0.0, NIST SP 800-53 r5, NCA ECC-2:2024 (informative, not compliance) | Implemented |
 | Exact evidence-to-source bindings, replay checks and same-assessment recheck | Implemented |
 | Assurance metrics computed from evidence and the verified workflow | Implemented |
 | Python evidence engine (CLI and HTTP service) pinned to the TypeScript domain by a parity contract | Implemented |
@@ -53,6 +56,12 @@ Evidence → validation → evaluation → prioritization → action → recheck
 ![Synthetic SG-001 recheck showing baseline FAIL, fresh PASS, and verified RESOLVED](docs/images/sg-001-recheck.png)
 
 **Detection is not verification.** In the synthetic Northstar example, SG-001 resolves only after fresh compatible evidence supports PASS.
+
+![JUSOOR workspace: pre-launch review of a synthetic AWS deployment of the JUSOOR platform](docs/images/jusoor-overview.png)
+
+![Framework alignment: each rule related to AWS FSBP, CIS AWS v5.0, NIST SP 800-53 and NCA ECC-2:2024 (informative only)](docs/images/framework-alignment.png)
+
+![JUSOOR recheck: the PostgreSQL port fix verified by fresh PASS evidence, split-range SSH still open](docs/images/jusoor-recheck.png)
 
 ![Dashboard in dark mode](docs/images/dashboard-dark.png)
 
@@ -126,7 +135,7 @@ The console's domain is TypeScript; the evidence engine is Python, so the same r
 - `src/application/parity-contract.test.ts` regenerates the contract from the TypeScript domain and fails if the committed file is stale. Update it with `UPDATE_PARITY=1 npx vitest run src/application/parity-contract.test.ts`.
 - `engine/tests/test_parity.py` requires Python to reproduce every case exactly, including deterministic evaluation IDs, the rule definitions and the metrics.
 
-The contract holds 428 evaluation cases: hostile input, CIDR edge cases (including a one-address gap), every evaluation state, and the full Northstar baseline and recheck.
+The contract holds 695 evaluation cases: hostile input, CIDR edge cases (including a one-address gap), per-port database exposure, every evaluation state, and the full Northstar and JUSOOR baselines and rechecks.
 
 ## Domain hardening contract
 
@@ -141,7 +150,9 @@ The contract holds 428 evaluation cases: hostile input, CIDR edge cases (includi
 - Priority context is optional and caller-supplied from known assessment facts. Missing context is explicitly unavailable/neutral. The pure policy lives in `domain`; `application/prioritize.ts` retains a compatibility re-export. Actual comparators include stable string keys and return new sorted arrays. Bands remain an internal heuristic, not a validated risk score; no numeric score is exposed.
 - Each rule explicitly requires its service, resource type (`AWS::EC2::SecurityGroup`, `AWS::S3::Bucket`, or `AWS::RDS::DBInstance`), and required API observations together. An API name alone never establishes applicability. No matching observation yields `NOT_APPLICABLE`; malformed input and cross-assessment/mixed-resource guards retain their existing uncertainty states.
 - Canonical, deeply frozen `evidenceBindings` preserve each `evidenceId` → `sourceId` pair in stable ID order. Identical input duplicates are normalized. Compatibility ID arrays derive from these bindings, which also participate in evaluation identity. Finding and remediation verification replay and compare exact bindings; missing, additional, duplicate, or swapped proof bindings are rejected. These are local consistency checks, not cryptographic authentication of source claims.
-- Rules are versioned independently and frozen. S3-001, S3-002, RDS-001 and RDS-002 are **1.2.0**. SG-001 and SG-002 are **1.3.0** because split-range coverage changed their semantics. Historical evaluations under superseded versions are not migrated or silently accepted under current verification semantics.
+- SG-003 (**1.0.0**) applies the same coverage test to TCP or all-protocol ingress on the database ports 1433, 1434, 3306 and 5432 (the database subset of AWS Security Hub EC2.19). Coverage is computed per port: split ranges on different ports never combine.
+- Rules are versioned independently and frozen. S3-001, S3-002, RDS-001 and RDS-002 are **1.2.0**. SG-001 and SG-002 are **1.3.0** because split-range coverage changed their semantics. SG-003 is **1.0.0**.
+- Assessments pin a rule pack. Northstar uses `aerqon-core-1.4` (six rules) and keeps its figures; JUSOOR uses `aerqon-core-1.5` (seven rules). Adding a rule never rewrites an earlier assessment. Historical evaluations under superseded versions are not migrated or silently accepted under current verification semantics.
 
 ## Architecture
 
@@ -180,7 +191,27 @@ Baseline observations: 9 September 2026. Fresh recheck: 10 September 2026. Dates
 | `northstar-demo-logs` / S3-002 | NOT_EVALUATED | NOT_EVALUATED | Explicitly excluded resource/control |
 | Incompatible resource/control pairs | NOT_APPLICABLE | NOT_APPLICABLE | No finding |
 
-There are six baseline findings: SG-001 also applies to the all-protocol group. Final workflow: one resolved, four open, one in progress. Optional cost-hygiene examples are not included. Rule versions: SG-001 and SG-002 **v1.3.0**; S3-001, S3-002, RDS-001 and RDS-002 **v1.2.0**.
+There are six baseline findings: SG-001 also applies to the all-protocol group. Final workflow: one resolved, four open, one in progress. Optional cost-hygiene examples are not included. Rule versions: SG-001 and SG-002 **v1.3.0**; S3-001, S3-002, RDS-001 and RDS-002 **v1.2.0**. Northstar is pinned to the six-rule pack `aerqon-core-1.4`, so SG-003 (which would also flag the all-protocol group) is not part of this assessment.
+
+## JUSOOR demonstration
+
+JUSOOR is a real bilingual graduation-project platform built at Taif University (Next.js 15, NestJS 11, PostgreSQL 16, Docker Compose). The JUSOOR workspace is a **synthetic** model of how that stack could be deployed on AWS; no AWS account, deployment or data exists. Baseline: 1 December 2026; fresh recheck: 3 December 2026 (fixture constants). Region `me-central-1` is a placeholder.
+
+| Resource / rule | Baseline | Recheck | Remediation |
+| --- | --- | --- | --- |
+| `sg-jusoor-postgres` / SG-003 | FAIL (mirrors `ports: "5432:5432"`) | PASS (VPC only) | RESOLVED by verified evidence |
+| `jusoor-postgres-prod` / RDS-001 | FAIL | PASS | RESOLVED by verified evidence |
+| `sg-jusoor-bastion` / SG-001 | FAIL (`0.0.0.0/1` + `128.0.0.0/1`) | FAIL | OPEN |
+| `jusoor-postgres-staging` / RDS-002 | FAIL | FAIL | IN_PROGRESS |
+| `jusoor-public-site` / S3-001 | FAIL | PARTIAL_EVIDENCE | IN_PROGRESS, not falsely resolved |
+| `jusoor-audit-archive` / S3-002 | ACCESS_DENIED | ACCESS_DENIED | No finding |
+| `sg-jusoor-web-alb`, `sg-jusoor-api`, `jusoor-proposal-revisions` | PASS | PASS | No finding |
+
+Computed metrics: 5 findings, verified resolution 40.0% (2 / 5), conclusive coverage 90.0% (18 / 20), 3 open high-severity findings, mean time to verified resolution 48.0 h. These describe one synthetic assessment only.
+
+## Framework alignment
+
+The Frameworks view relates each rule to published controls: AWS Foundational Security Best Practices (EC2.13, EC2.18, EC2.19, S3.2, S3.8, S3.17, RDS.2, RDS.3), CIS AWS Foundations Benchmark v5.0.0 (2.1.4, 2.2.1, 2.2.3, 5.3/5.4), NIST SP 800-53 Rev. 5 and NCA ECC-2:2024 (2-5-3, 2-7, 2-8-3). Each link is marked equivalent, partial or related. AWS and CIS identifiers come from the AWS Security Hub documentation; NIST and NCA references are interpretive and not endorsed by either body. The view counts mapped controls with failing evidence, passing evidence only, or no conclusive evidence. It is **not** a compliance score, certification or attestation.
 
 ## Product walkthrough
 
@@ -198,7 +229,7 @@ The interface uses semantic status text (not color alone), separate confidence t
 - Deterministic, read-only synthetic workflow: owners and actions are fixture assignments, not persisted editable tasks. No uploads, live evidence refresh or background monitoring.
 - Same-assessment verification only; no cross-assessment migration or historical rule-version migration.
 - Provenance checks establish local consistency, not cryptographic authenticity. Collection APIs and metadata are synthetic claims, not authenticated AWS responses.
-- Six simplified configuration controls; no account inventory, complete compliance assessment, workload attachment, exploitation or end-to-end reachability proof. Coverage is not a posture percentage or certification.
+- Seven simplified configuration controls; no account inventory, complete compliance assessment, workload attachment, exploitation or end-to-end reachability proof. Coverage is not a posture percentage or certification.
 - Priority bands are transparent heuristics, not validated risk scores. No revenue, customer validation or savings claims.
 - Reports are printable HTML, not signed attestations. Arabic translates product copy and control explanations; identifiers, source payloads, team names and technical policy diagnostics retain their original language.
 - No AWS SDK/connectivity, IAM deployment, database, authentication, multi-tenancy, billing, AI/LLM, automatic remediation, customer data or external telemetry integration.

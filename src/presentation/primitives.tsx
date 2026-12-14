@@ -21,6 +21,7 @@ const iconPaths: Record<string, string> = {
   recheck: "M20 7a9 9 0 0 0-15-2L2 8 M2 3v5h5 M4 17a9 9 0 0 0 15 2l3-3 M22 21v-5h-5",
   reports: "M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h6",
   coverage: "M3 3h18v18H3z M3 9h18 M3 15h18 M9 3v18 M15 3v18",
+  frameworks: "M12 2 3 6v4c0 5 4 9 9 12 5-3 9-7 9-12V6z M8 11h8 M8 15h5 M9 7h6",
   settings: "M4 7h16 M4 17h16 M9 4v6 M15 14v6",
 };
 export function ConsoleIcon({ name }: { name: string }) {
