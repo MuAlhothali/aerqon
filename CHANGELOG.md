@@ -5,6 +5,25 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-15
+
+A real database and a first contact with real AWS data, both read-only and both guarded by the same trust rules.
+
+### Added
+
+- **PostgreSQL store** (`db/`): the report's 14-table ER model, a seed generated from the domain engine, views for findings, coverage and resolution proof, and a SELECT-only `aerqon_reader` role. Triggers make evidence, evaluations, bindings and timelines append-only, refuse findings that do not come from a FAIL, and refuse RESOLVED without a later PASS of the same rule on the same resource. A composite foreign key blocks source swapping. Thirteen attack tests plus one proof check run in CI on PostgreSQL 17. Docker Compose adds the database on 127.0.0.1 only.
+- **Read-only collector** (`collector/aerqon_collect.py`) for the owner's own account, run in AWS CloudShell, with an allowlist of nine read-only APIs.
+- **Importer** (`aerqon-engine import-aws`, `aerqon-engine export-sql`): raw AWS responses to evidence, a JSON report and SQL. Account IDs are masked to the last four digits.
+- Parity contract: five cases for the new `noAddressIngress` observation.
+
+### Fixed
+
+- A security group whose complete rule set has no IPv4/IPv6 address sources (every default group) now evaluates to PASS through an explicit `noAddressIngress` observation instead of "missing evidence". Found by running the collector against a real AWS account. The marker next to any address rule is treated as contradictory (UNKNOWN).
+
+### Verified on real data
+
+- 17 regions and 17 default security groups: 51 checks, all PASS. A deliberately open, unattached test group: SSH and PostgreSQL FAIL, then RESOLVED after the rules were restricted and a fresh collection returned PASS.
+
 ## [1.5.1] - 2026-12-15
 
 ### Changed

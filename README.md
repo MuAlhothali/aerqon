@@ -2,13 +2,13 @@
 
 Cloud security evidence and remediation assurance for small SaaS teams using AWS.
 
-**DEMO DATA / SYNTHETIC ENVIRONMENT / NOT CUSTOMER DATA / NO LIVE AWS**
+**Console demos: DEMO DATA / SYNTHETIC ENVIRONMENT / NOT CUSTOMER DATA.** Since 1.6.0 an account owner can also run a read-only collector in their own AWS account and evaluate the result locally; AERQON itself never holds AWS credentials.
 
 AERQON turns supplied cloud configuration observations into an explainable remediation plan and verifies fixes only with fresh, matching evidence. Detection is not verification: a reported fix alone never resolves a finding.
 
-**Current release: [v1.5.1](https://github.com/MuAlhothali/aerqon/releases/tag/v1.5.1)** · [Changelog](CHANGELOG.md)
+**Current release: [v1.6.0](https://github.com/MuAlhothali/aerqon/releases/tag/v1.6.0)** · [Changelog](CHANGELOG.md)
 
-It is a **local synthetic prototype**. It is not another connected scanner. Commercial demand, customer adoption and production readiness are not validated.
+It is a **local prototype**. It is not another connected scanner. Commercial demand, customer adoption and production readiness are not validated.
 
 ---
 
@@ -43,9 +43,11 @@ Evidence → validation → evaluation → prioritization → action → recheck
 | Python evidence engine (CLI and HTTP service) pinned to the TypeScript domain by a parity contract | Implemented |
 | Assessment dashboard: KPI tiles, evaluation and remediation charts, baseline vs recheck bars, control matrix, verification stages | Implemented |
 | Console in English and Arabic, light and dark themes, Ctrl+K quick search, four printable reports with computed metrics | Implemented |
-| Docker Compose for the console and engine; CI for both languages and the images | Implemented |
-| Authenticated read-only AWS connector (IAM role, External ID, STS AssumeRole) | FUTURE / NOT IMPLEMENTED |
-| Accounts, tenancy, durable history, audit log, billing | FUTURE / NOT IMPLEMENTED |
+| PostgreSQL store: 14 tables, append-only evidence and history, trust rules enforced by database triggers, read-only viewer role | Implemented (1.6.0) |
+| Read-only collector for the owner's own AWS account (CloudShell) and importer into evidence, reports and SQL | Implemented (1.6.0) |
+| Docker Compose for the console, engine and database; CI for both languages, the database and the images | Implemented |
+| Authenticated hosted AWS connector (IAM role, External ID, STS AssumeRole) | FUTURE / NOT IMPLEMENTED |
+| Accounts, tenancy, audit log, billing | FUTURE / NOT IMPLEMENTED |
 
 ## See the prototype
 
@@ -111,6 +113,39 @@ docker compose up --build
 
 - Console: http://127.0.0.1:3000
 - Engine: http://127.0.0.1:8000/health
+- PostgreSQL: `127.0.0.1:5432`, database `aerqon` (viewer login `aerqon_reader`, local demo password `reader_local_demo_only`; set `AERQON_READER_PASSWORD` and `AERQON_DB_PASSWORD` to change them)
+
+## PostgreSQL store
+
+`db/init/001_schema.sql` implements the report's ER model as 14 tables in schema `aerqon`. `db/init/002_seed.sql` is generated from the domain engine (`src/infrastructure/postgres/seed-sql.ts`, checked by a test) and loads both synthetic workspaces. The database enforces the trust rules a second time, independently of the application:
+
+- evidence, evaluations, evidence bindings and timeline events are append-only (UPDATE and DELETE are rejected by triggers);
+- a composite foreign key makes it impossible to bind evidence under a source other than the one that collected it;
+- a finding can only come from a FAIL (never from ACCESS_DENIED, PARTIAL_EVIDENCE or a PASS);
+- RESOLVED needs a later PASS of the same rule on the same resource; a remediation action can never mark itself resolved.
+
+`db/tests/trust-rules.sql` attempts each of these and fails if the database accepts it; CI runs it on PostgreSQL 17. `db/queries/showcase.sql` has ready queries for HeidiSQL or psql (findings in plain words, resolution proof, coverage, the evidence behind one finding, framework alignment, timelines). The port is published on 127.0.0.1 only: AERQON's own "Open database ports" check would flag it otherwise.
+
+## Owner-account mode (read-only)
+
+For an AWS account you own or are authorised to assess:
+
+```bash
+# In AWS CloudShell (uses your console sign-in; no keys are created or exported)
+curl -fsSLO https://raw.githubusercontent.com/MuAlhothali/aerqon/main/collector/aerqon_collect.py
+python3 aerqon_collect.py --out baseline.json          # every enabled region
+# ... fix something, then collect again
+python3 aerqon_collect.py --out recheck.json
+
+# Anywhere with the engine installed
+aerqon-engine import-aws baseline.json --assessment my-review         # JSON report
+aerqon-engine export-sql --baseline baseline.json --recheck recheck.json --assessment my-review > my-review.sql
+docker compose exec -T db psql -U aerqon -d aerqon < my-review.sql   # view it in HeidiSQL
+```
+
+The collector calls only an allowlist of read-only APIs (DescribeRegions, DescribeSecurityGroups, DescribeDBInstances, ListBuckets, GetBucketLocation, GetPublicAccessBlock, GetBucketPolicyStatus, GetBucketEncryption, GetCallerIdentity; the managed `SecurityAudit` policy covers them) and writes raw responses to one file. The importer maps documented "not configured" errors to complete observations, AccessDenied to ACCESS_DENIED, and never expands managed prefix lists (those rules stay PARTIAL_EVIDENCE). Account IDs are masked to the last four digits in evidence, reports and SQL.
+
+**Field test (15 December 2026, the author's own new AWS account):** 17 enabled regions, 17 default security groups, 51 network checks, all PASS. That run exposed a model gap: a group whose rules only trust other groups produced no address-range evidence, so it evaluated as missing evidence instead of PASS; 1.6.0 adds an explicit `noAddressIngress` observation to both engines and the parity contract. A deliberately misconfigured, unattached test group (SSH and PostgreSQL open to 0.0.0.0/0) was then flagged FAIL on both checks, restricted to 10.0.0.0/16, rechecked, and verified RESOLVED by the database triggers.
 
 Both containers run as non-root users with read-only file systems and no Linux capabilities, and they listen on localhost only.
 
@@ -232,7 +267,9 @@ The interface uses semantic status text (not color alone), separate confidence t
 - Seven simplified configuration controls; no account inventory, complete compliance assessment, workload attachment, exploitation or end-to-end reachability proof. Coverage is not a posture percentage or certification.
 - Priority bands are transparent heuristics, not validated risk scores. No revenue, customer validation or savings claims.
 - Reports are printable HTML, not signed attestations. Arabic translates product copy and control explanations; identifiers, source payloads, team names and technical policy diagnostics retain their original language.
-- No AWS SDK/connectivity, IAM deployment, database, authentication, multi-tenancy, billing, AI/LLM, automatic remediation, customer data or external telemetry integration.
+- The console shows the synthetic workspaces only. Owner-account results are viewed through the engine report or the database, not the console.
+- The collector is run by the account owner with their own session; there is no hosted connector, IAM deployment, authentication, multi-tenancy, billing, AI/LLM, automatic remediation or external telemetry integration.
+- The local database is rebuilt from the seed on every start (tmpfs); it is a store and a second line of integrity checks, not a production audit system.
 - The Python engine HTTP service is stateless and unauthenticated; it is for local use only. Authentication is FUTURE / NOT IMPLEMENTED.
 - Assurance metrics describe the synthetic Northstar assessment only.
 
@@ -251,7 +288,7 @@ All direct dependencies are pinned exactly in `package.json`; `package-lock.json
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests with read-only permissions and SHA-pinned actions. Three jobs: the console (`npm audit`, typecheck, lint, unit tests, webpack build, Playwright on Node.js 24), the Python engine (ruff, strict mypy, pytest including the parity contract) and the container images (`docker compose up --wait`, then health and security-header checks).
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests with read-only permissions and SHA-pinned actions. Four jobs: the console (`npm audit`, typecheck, lint, unit tests, webpack build, Playwright on Node.js 24), the Python engine (ruff, strict mypy, pytest including the parity contract and the AWS importer), the database (schema, seed, viewer role and every trust-rule attack on PostgreSQL 17) and the container images (`docker compose up --wait`, then health and security-header checks).
 
 ## Commands
 

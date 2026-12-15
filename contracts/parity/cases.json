@@ -43253,6 +43253,2628 @@
       }
     },
     {
+      "name": "no-address-ingress / RDS-001",
+      "ruleId": "RDS-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public-access configuration can increase exposure relevance.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress / RDS-002",
+      "ruleId": "RDS-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Unencrypted storage can increase data-at-rest risk.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress / S3-001",
+      "ruleId": "S3-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public buckets may expose data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress / S3-002",
+      "ruleId": "S3-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "MEDIUM",
+        "severityRationale": "Default encryption supports data-protection expectations.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress / SG-001",
+      "ruleId": "SG-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-001\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-001",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "PASS",
+        "rationale": "Complete validated evidence establishes that the failure condition is absent.",
+        "severity": "HIGH",
+        "severityRationale": "Administrative SSH exposure can increase attack surface.",
+        "confidence": "HIGH",
+        "confidenceRationale": "Complete validated rule-required observations support this conclusion.",
+        "evidenceCompleteness": "COMPLETE",
+        "diagnosticCode": "CONFIRMED_COMPLIANCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress / SG-002",
+      "ruleId": "SG-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-002\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-002",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "PASS",
+        "rationale": "Complete validated evidence establishes that the failure condition is absent.",
+        "severity": "HIGH",
+        "severityRationale": "Unrestricted all-protocol ingress expands attack surface.",
+        "confidence": "HIGH",
+        "confidenceRationale": "Complete validated rule-required observations support this conclusion.",
+        "evidenceCompleteness": "COMPLETE",
+        "diagnosticCode": "CONFIRMED_COMPLIANCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress / SG-003",
+      "ruleId": "SG-003",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-003\",\"1.0.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-003",
+        "ruleVersion": "1.0.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "PASS",
+        "rationale": "Complete validated evidence establishes that the failure condition is absent.",
+        "severity": "HIGH",
+        "severityRationale": "Database listeners reachable from any source can increase exposure of stored data.",
+        "confidence": "HIGH",
+        "confidenceRationale": "Complete validated rule-required observations support this conclusion.",
+        "evidenceCompleteness": "COMPLETE",
+        "diagnosticCode": "CONFIRMED_COMPLIANCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-false / RDS-001",
+      "ruleId": "RDS-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": false
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public-access configuration can increase exposure relevance.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-false / RDS-002",
+      "ruleId": "RDS-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": false
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Unencrypted storage can increase data-at-rest risk.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-false / S3-001",
+      "ruleId": "S3-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": false
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public buckets may expose data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-false / S3-002",
+      "ruleId": "S3-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": false
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "MEDIUM",
+        "severityRationale": "Default encryption supports data-protection expectations.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-false / SG-001",
+      "ruleId": "SG-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": false
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-001\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-001",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Administrative SSH exposure can increase attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-false / SG-002",
+      "ruleId": "SG-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": false
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-002\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-002",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Unrestricted all-protocol ingress expands attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-false / SG-003",
+      "ruleId": "SG-003",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": false
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-003\",\"1.0.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-003",
+        "ruleVersion": "1.0.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Database listeners reachable from any source can increase exposure of stored data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-with-cidr / RDS-001",
+      "ruleId": "RDS-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true,
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public-access configuration can increase exposure relevance.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-with-cidr / RDS-002",
+      "ruleId": "RDS-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true,
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Unencrypted storage can increase data-at-rest risk.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-with-cidr / S3-001",
+      "ruleId": "S3-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true,
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public buckets may expose data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-with-cidr / S3-002",
+      "ruleId": "S3-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true,
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "MEDIUM",
+        "severityRationale": "Default encryption supports data-protection expectations.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-with-cidr / SG-001",
+      "ruleId": "SG-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true,
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-001\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-001",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Administrative SSH exposure can increase attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-with-cidr / SG-002",
+      "ruleId": "SG-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true,
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-002\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-002",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Unrestricted all-protocol ingress expands attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-with-cidr / SG-003",
+      "ruleId": "SG-003",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true,
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-003\",\"1.0.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-003",
+        "ruleVersion": "1.0.0",
+        "evidenceIds": [
+          "a"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Database listeners reachable from any source can increase exposure of stored data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-contradicted / RDS-001",
+      "ruleId": "RDS-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        },
+        {
+          "evidenceId": "b",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public-access configuration can increase exposure relevance.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-contradicted / RDS-002",
+      "ruleId": "RDS-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        },
+        {
+          "evidenceId": "b",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Unencrypted storage can increase data-at-rest risk.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-contradicted / S3-001",
+      "ruleId": "S3-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        },
+        {
+          "evidenceId": "b",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "HIGH",
+        "severityRationale": "Public buckets may expose data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-contradicted / S3-002",
+      "ruleId": "S3-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        },
+        {
+          "evidenceId": "b",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "NOT_APPLICABLE",
+        "rationale": "No supplied observation matches this rule's service, resource type and required API contract.",
+        "severity": "MEDIUM",
+        "severityRationale": "Default encryption supports data-protection expectations.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "IRRELEVANT_EVIDENCE",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-contradicted / SG-001",
+      "ruleId": "SG-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        },
+        {
+          "evidenceId": "b",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-001\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"},{\"evidenceId\":\"b\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-001",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a",
+          "b"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          },
+          {
+            "evidenceId": "b",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Administrative SSH exposure can increase attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-contradicted / SG-002",
+      "ruleId": "SG-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        },
+        {
+          "evidenceId": "b",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-002\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"},{\"evidenceId\":\"b\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-002",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [
+          "a",
+          "b"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          },
+          {
+            "evidenceId": "b",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Unrestricted all-protocol ingress expands attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-contradicted / SG-003",
+      "ruleId": "SG-003",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": true
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        },
+        {
+          "evidenceId": "b",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-003\",\"1.0.0\",\"2026-09-09T01:00:00.000Z\",{\"service\":\"EC2\",\"resourceType\":\"AWS::EC2::SecurityGroup\",\"resourceId\":\"sg-synthetic-001\",\"accountPlaceholder\":\"000000000000\",\"region\":\"us-east-1\"},[{\"evidenceId\":\"a\",\"sourceId\":\"source-northstar-observation\"},{\"evidenceId\":\"b\",\"sourceId\":\"source-northstar-observation\"}]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-003",
+        "ruleVersion": "1.0.0",
+        "evidenceIds": [
+          "a",
+          "b"
+        ],
+        "evidenceBindings": [
+          {
+            "evidenceId": "a",
+            "sourceId": "source-northstar-observation"
+          },
+          {
+            "evidenceId": "b",
+            "sourceId": "source-northstar-observation"
+          }
+        ],
+        "sourceIds": [
+          "source-northstar-observation"
+        ],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Required observations are malformed or inconsistent.",
+        "severity": "HIGH",
+        "severityRationale": "Database listeners reachable from any source can increase exposure of stored data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_REQUIRED_FIELDS",
+        "findingEligible": false,
+        "resource": {
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1"
+        }
+      }
+    },
+    {
+      "name": "no-address-ingress-wrong-type / RDS-001",
+      "ruleId": "RDS-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": "true"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",null,[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Evidence failed runtime validation.",
+        "severity": "HIGH",
+        "severityRationale": "Public-access configuration can increase exposure relevance.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_EVIDENCE",
+        "findingEligible": false
+      }
+    },
+    {
+      "name": "no-address-ingress-wrong-type / RDS-002",
+      "ruleId": "RDS-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": "true"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"RDS-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",null,[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "RDS-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Evidence failed runtime validation.",
+        "severity": "HIGH",
+        "severityRationale": "Unencrypted storage can increase data-at-rest risk.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_EVIDENCE",
+        "findingEligible": false
+      }
+    },
+    {
+      "name": "no-address-ingress-wrong-type / S3-001",
+      "ruleId": "S3-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": "true"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-001\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",null,[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-001",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Evidence failed runtime validation.",
+        "severity": "HIGH",
+        "severityRationale": "Public buckets may expose data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_EVIDENCE",
+        "findingEligible": false
+      }
+    },
+    {
+      "name": "no-address-ingress-wrong-type / S3-002",
+      "ruleId": "S3-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": "true"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"S3-002\",\"1.2.0\",\"2026-09-09T01:00:00.000Z\",null,[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "S3-002",
+        "ruleVersion": "1.2.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Evidence failed runtime validation.",
+        "severity": "MEDIUM",
+        "severityRationale": "Default encryption supports data-protection expectations.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_EVIDENCE",
+        "findingEligible": false
+      }
+    },
+    {
+      "name": "no-address-ingress-wrong-type / SG-001",
+      "ruleId": "SG-001",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": "true"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-001\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",null,[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-001",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Evidence failed runtime validation.",
+        "severity": "HIGH",
+        "severityRationale": "Administrative SSH exposure can increase attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_EVIDENCE",
+        "findingEligible": false
+      }
+    },
+    {
+      "name": "no-address-ingress-wrong-type / SG-002",
+      "ruleId": "SG-002",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": "true"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-002\",\"1.3.0\",\"2026-09-09T01:00:00.000Z\",null,[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-002",
+        "ruleVersion": "1.3.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Evidence failed runtime validation.",
+        "severity": "HIGH",
+        "severityRationale": "Unrestricted all-protocol ingress expands attack surface.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_EVIDENCE",
+        "findingEligible": false
+      }
+    },
+    {
+      "name": "no-address-ingress-wrong-type / SG-003",
+      "ruleId": "SG-003",
+      "context": {
+        "assessmentId": "assessment-northstar-baseline",
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "inScope": true
+      },
+      "evidence": [
+        {
+          "evidenceId": "a",
+          "assessmentId": "assessment-northstar-baseline",
+          "sourceId": "source-northstar-observation",
+          "service": "EC2",
+          "resourceType": "AWS::EC2::SecurityGroup",
+          "resourceId": "sg-synthetic-001",
+          "resourceName": "demo-security-group",
+          "accountPlaceholder": "000000000000",
+          "region": "us-east-1",
+          "sourceApi": "DescribeSecurityGroups",
+          "observedAt": "2026-09-09T00:00:00.000Z",
+          "observedFields": {
+            "noAddressIngress": "true"
+          },
+          "expectedFields": [
+            "protocol",
+            "fromPort",
+            "cidr"
+          ],
+          "completeness": "COMPLETE",
+          "retrievalState": "RETRIEVED",
+          "validationState": "VALID",
+          "limitations": [
+            "DEMO DATA",
+            "SYNTHETIC ENVIRONMENT",
+            "NOT CUSTOMER DATA"
+          ]
+        }
+      ],
+      "expected": {
+        "evaluationId": "[\"assessment-northstar-baseline\",\"SG-003\",\"1.0.0\",\"2026-09-09T01:00:00.000Z\",null,[]]",
+        "assessmentId": "assessment-northstar-baseline",
+        "ruleId": "SG-003",
+        "ruleVersion": "1.0.0",
+        "evidenceIds": [],
+        "evidenceBindings": [],
+        "sourceIds": [],
+        "evaluatedAt": "2026-09-09T01:00:00.000Z",
+        "evaluationState": "UNKNOWN",
+        "rationale": "Evidence failed runtime validation.",
+        "severity": "HIGH",
+        "severityRationale": "Database listeners reachable from any source can increase exposure of stored data.",
+        "confidence": "LOW",
+        "confidenceRationale": "Evidence cannot support a definitive control conclusion.",
+        "evidenceCompleteness": "INSUFFICIENT",
+        "diagnosticCode": "INVALID_EVIDENCE",
+        "findingEligible": false
+      }
+    },
+    {
       "name": "unicode-identifiers / RDS-001",
       "ruleId": "RDS-001",
       "context": {

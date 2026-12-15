@@ -96,6 +96,12 @@ const securityGroupCases: [string, unknown[]][] = [
   ["db-split-range-and-all", [sg("a", { protocol: "tcp", fromPort: 3000, toPort: 6000, cidr: "0.0.0.0/1" }), sg("b", { protocol: "-1", cidr: "128.0.0.0/1" })]],
   ["db-udp-world", [sg("a", { protocol: "udp", fromPort: 5432, toPort: 5432, cidr: "0.0.0.0/0" })]],
   ["db-full-tcp-range", [sg("a", { protocol: "tcp", fromPort: 0, toPort: 65535, cidr: "::/0" })]],
+  // Rule-set observations with no address-range sources (found on real AWS: default groups).
+  ["no-address-ingress", [sg("a", { noAddressIngress: true })]],
+  ["no-address-ingress-false", [sg("a", { noAddressIngress: false })]],
+  ["no-address-ingress-with-cidr", [sg("a", { noAddressIngress: true, protocol: "tcp", fromPort: 22, cidr: "0.0.0.0/0" })]],
+  ["no-address-ingress-contradicted", [sg("a", { noAddressIngress: true }), sg("b", { protocol: "tcp", fromPort: 22, cidr: "0.0.0.0/0" })]],
+  ["no-address-ingress-wrong-type", [sg("a", { noAddressIngress: "true" })]],
   ["unicode-identifiers", [sg("مجموعة-١", { protocol: "tcp", fromPort: 22, cidr: "0.0.0.0/0" }, { resourceName: "مجموعة أمان   \"quoted\"" })]],
 ];
 

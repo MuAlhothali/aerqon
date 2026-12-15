@@ -25,7 +25,7 @@ Always preserve:
 - No customer adoption is established
 - No commercial traction is established
 - No production readiness is established
-- No authenticated AWS connector is currently implemented
+- No hosted or authenticated AWS connector is implemented; the 1.6.0 collector is run by the account owner, read-only, and AERQON never holds credentials
 - Future capabilities must be labeled: FUTURE / NOT IMPLEMENTED
 
 Never claim production SaaS, live AWS integration, real customer deployment or data, verified revenue, signed partners, guaranteed risk reduction, autonomous remediation, complete CNAPP/CSPM replacement, compliance certification, or market-leading status.
@@ -111,7 +111,9 @@ Resolution requires:
 
 The current prototype may include synthetic source normalization, seven deterministic controls with pinned rule packs, versioned rule evaluation, traceable findings, same-assessment recheck, printable evidence reports, informative framework alignment, and the Northstar and Meridian synthetic scenarios.
 
-It does not include live AWS collection, customer onboarding, credential intake, authentication, database persistence, tenant isolation, billing, durable audit history, or a production approval workflow.
+Since 1.6.0 it also includes a local PostgreSQL store with database-enforced trust rules, and an owner-run read-only collector plus importer (collector/, engine aws_import.py and sql_export.py). Owner-account data is labelled OWNER ACCOUNT / READ-ONLY COLLECTION and account IDs are masked.
+
+It does not include a hosted AWS connector, customer onboarding, credential intake, authentication, tenant isolation, billing, a production audit system, or a production approval workflow.
 
 ## Future scope
 

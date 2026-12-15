@@ -137,7 +137,12 @@ _INSPECTED_PORTS: dict[str, tuple[int, ...]] = {"SG-001": (22,), "SG-002": (), "
 
 
 def _ingress_check(rule_id: str, fields: dict[str, Any]) -> str | tuple[CidrRange, tuple[int, ...]]:
-    """Return INVALID, MISSING, IRRELEVANT or the source range and inspected ports a record exposes."""
+    """Return INVALID, MISSING, IRRELEVANT, EMPTY or the source range and inspected ports a record exposes."""
+    # A complete rule-set observation with no address-range sources (for
+    # example a default group that only trusts itself). Anything else
+    # alongside the marker is contradictory.
+    if "noAddressIngress" in fields:
+        return "EMPTY" if fields["noAddressIngress"] is True and not ({"protocol", "cidr", "fromPort", "toPort"} & fields.keys()) else "INVALID"
     if "protocol" not in fields or "cidr" not in fields:
         return "MISSING"
     protocol = _protocol_number(fields["protocol"])
@@ -267,7 +272,8 @@ def evaluate_rule(rule_id: str, items: object, context: dict[str, Any]) -> dict[
         # Coverage is computed per inspected port: ranges on different ports never combine.
         ports = sorted({port for _, exposed in relevant for port in exposed})
         violation = any(covers_address_family([r for r, exposed in relevant if port in exposed]) for port in ports)
-        check = ("INVALID" if "INVALID" in checks else "MISSING" if "MISSING" in checks
+        contradictory = "EMPTY" in checks and any(c != "EMPTY" for c in checks)
+        check = ("INVALID" if "INVALID" in checks or contradictory else "MISSING" if "MISSING" in checks
                  else "VIOLATION" if violation else "COMPLIANT")
     elif rule_id == "S3-001":
         pab = _scalar(evidence, "GetPublicAccessBlock", "publicAccessBlockEnabled")

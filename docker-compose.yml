@@ -1,6 +1,31 @@
 # Local run of the whole prototype: console + Python evidence engine.
 # DEMO DATA / SYNTHETIC ENVIRONMENT / NOT CUSTOMER DATA / NO LIVE AWS.
 services:
+  # PostgreSQL store for evidence, evaluations, findings and timelines.
+  # Bound to 127.0.0.1 only: AERQON's own "Open database ports" check would
+  # flag a database port published to 0.0.0.0. Data is rebuilt from the
+  # generated seed on every start (tmpfs), so history in it is synthetic.
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: aerqon
+      POSTGRES_USER: aerqon
+      POSTGRES_PASSWORD: ${AERQON_DB_PASSWORD:-aerqon_local_demo_only}
+      AERQON_READER_PASSWORD: ${AERQON_READER_PASSWORD:-reader_local_demo_only}
+    ports:
+      - "127.0.0.1:${AERQON_DB_PORT:-5432}:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aerqon -d aerqon"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
   engine:
     build:
       context: ./engine

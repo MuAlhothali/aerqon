@@ -95,8 +95,15 @@ const inspectedPorts: Readonly<Record<"SG-001" | "SG-002" | "SG-003", readonly n
 // Each relevant ingress record exposes a source range to a set of inspected
 // ports. Coverage is computed per port, so 0.0.0.0/1 on 5432 plus
 // 128.0.0.0/1 on 3306 never combine into a single unrestricted port.
-type IngressCheck = { kind: "INVALID" | "MISSING" | "IRRELEVANT" } | { kind: "RELEVANT"; range: CidrRange; ports: readonly number[] };
+type IngressCheck = { kind: "INVALID" | "MISSING" | "IRRELEVANT" | "EMPTY" } | { kind: "RELEVANT"; range: CidrRange; ports: readonly number[] };
 function ingressCheck(ruleId: "SG-001" | "SG-002" | "SG-003", fields: Readonly<Record<string, unknown>>): IngressCheck {
+  // A complete rule-set observation with no address-range sources (for example
+  // a default group that only trusts itself). Anything else beside the marker
+  // is contradictory.
+  if (Object.hasOwn(fields, "noAddressIngress")) {
+    return fields.noAddressIngress === true && !["protocol", "cidr", "fromPort", "toPort"].some((key) => Object.hasOwn(fields, key))
+      ? { kind: "EMPTY" } : { kind: "INVALID" };
+  }
   if (!Object.hasOwn(fields, "protocol") || !Object.hasOwn(fields, "cidr")) return { kind: "MISSING" };
   const protocol = protocolNumber(fields.protocol);
   const range = cidrRange(fields.cidr);
@@ -173,7 +180,8 @@ export function evaluateRule(ruleId: SupportedRuleId, input: readonly unknown[],
     const relevant = checks.flatMap((item) => item.kind === "RELEVANT" ? [item] : []);
     const ports = [...new Set(relevant.flatMap((item) => item.ports))].sort((a, b) => a - b);
     const exposed = ports.some((port) => coversAddressFamily(relevant.filter((item) => item.ports.includes(port)).map((item) => item.range)));
-    check = checks.some((item) => item.kind === "INVALID") ? "INVALID" : checks.some((item) => item.kind === "MISSING") ? "MISSING"
+    const contradictory = checks.some((item) => item.kind === "EMPTY") && checks.some((item) => item.kind !== "EMPTY");
+    check = checks.some((item) => item.kind === "INVALID") || contradictory ? "INVALID" : checks.some((item) => item.kind === "MISSING") ? "MISSING"
       : exposed ? "VIOLATION" : "COMPLIANT";
   } else {
     // Scalar fields must agree across all observations of the same API.
