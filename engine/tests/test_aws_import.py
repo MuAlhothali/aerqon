@@ -268,3 +268,53 @@ def test_assessments_get_separate_key_blocks_within_integer_range() -> None:
     assert len(bases) == 50
     assert all(base >= 1_000_000 and base + KEY_BLOCK <= 2_147_483_647 for base in bases)
     assert key_base("owner-review-1") == key_base("owner-review-1")
+
+
+def test_legacy_eu_location_constraint_is_eu_west_1() -> None:
+    doc = copy.deepcopy(document())
+    doc["s3"]["buckets"]["new-bucket"]["GetBucketLocation"] = {"ok": {"LocationConstraint": "EU"}}
+    evidence, _ = import_collector(doc, "owner-test")
+    assert {e["region"] for e in evidence if e["resourceId"] == "new-bucket"} == {"eu-west-1"}
+
+
+# --- S3-001 1.3.0: bucket ACL grants ---
+_ALL_USERS = "http://acs.amazonaws.com/groups/global/AllUsers"
+_AUTH_USERS = "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"
+
+
+def _acl(*uris: str) -> dict:
+    owner = {"Grantee": {"Type": "CanonicalUser", "ID": "abc"}, "Permission": "FULL_CONTROL"}
+    return {"ok": {"Owner": {"ID": "abc"}, "Grants": [owner] + [{"Grantee": {"Type": "Group", "URI": uri}, "Permission": "READ"} for uri in uris]}}
+
+
+def _bucket_doc(acl: object, block: bool = False) -> dict:
+    doc = copy.deepcopy(document())
+    bucket = doc["s3"]["buckets"]["new-bucket"]
+    if not block:
+        bucket["GetPublicAccessBlock"] = {"error": "NoSuchPublicAccessBlockConfiguration"}
+    if acl is not None:
+        bucket["GetBucketAcl"] = acl
+    return doc
+
+
+@pytest.mark.parametrize(("acl", "block", "expected"), [
+    (_acl(_ALL_USERS), False, "FAIL"),
+    (_acl(_AUTH_USERS), False, "FAIL"),
+    (_acl(), False, "PASS"),
+    (_acl(_ALL_USERS), True, "PASS"),          # Public Access Block ignores public ACLs
+    (None, False, "PARTIAL_EVIDENCE"),          # collector < 1.1.0 did not read the ACL
+    (None, True, "PASS"),
+    ({"error": "AccessDenied"}, False, "ACCESS_DENIED"),
+])
+def test_bucket_acl_grants(acl: object, block: bool, expected: str) -> None:
+    assert states(_bucket_doc(acl, block))[("new-bucket", "S3-001")] == expected
+
+
+def test_old_collector_files_say_the_acl_was_not_collected() -> None:
+    _, notes = import_collector(_bucket_doc(None), "owner-test")
+    assert any("new-bucket" in note and "ACL" in note for note in notes)
+
+
+def test_malformed_acl_is_a_format_error() -> None:
+    with pytest.raises(CollectorFormatError):
+        import_collector(_bucket_doc({"ok": {"Grants": "x"}}), "owner-test")

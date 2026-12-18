@@ -14,8 +14,11 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 - `.gitignore` keeps real AWS data out of this public repository: collector output (`aerqon-evidence-*.json`, which holds the full account ID) and `local-data/`.
 - `semver` upgraded to 7.8.6 / 6.3.2 (moderate ReDoS advisory GHSA-rfgr-cjwv-66j6, development dependency only).
 
+- **S3-001 1.3.0: a bucket made public by its ACL no longer passes.** End-to-end testing of the collector against a simulated AWS account found that S3-001 1.2.0 returned PASS for a bucket readable by AllUsers through its ACL, because it read the bucket policy only. The collector (1.1.0) now reads `GetBucketAcl` (covered by `SecurityAudit`). A grant to AllUsers or AuthenticatedUsers fails unless Public Access Block is fully enabled, and with Public Access Block off a missing ACL observation stays PARTIAL_EVIDENCE instead of passing. TypeScript, Python, the parity contract and the database catalogue are updated together; 1.2.0 stays in the catalogue as a retired version so earlier owner exports still load.
+
 ### Fixed
 
+- Buckets whose `GetBucketLocation` returns the legacy `EU` value were queried in a region named "EU", which failed. The collector and importer now map `EU` to `eu-west-1` (S3 API reference).
 - A security-group or RDS call missing from a collector file was read as "no resources in this region". It is now reported as not collected.
 - `export-sql` used the same surrogate keys for every assessment, so a second owner assessment could not be loaded into the same database, and a second assessment of the same account collided on its resources. Each assessment now gets its own key block, and existing resources are reused.
 - `export-sql` gave every finding priority P1 and the security-group remediation text. It now uses the band from `src/domain/prioritize.ts` and each rule's own remediation guidance and verification condition.

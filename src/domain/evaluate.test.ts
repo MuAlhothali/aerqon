@@ -40,11 +40,13 @@ describe("deterministic rule evaluation", () => {
     expect(run("S3-001", { sourceApi: "GetPublicAccessBlock", completeness: "PARTIAL", observedFields: { publicAccessBlockEnabled: false } }).evaluationState).toBe("PARTIAL_EVIDENCE");
     expect(run("S3-001", { sourceApi: "GetBucketPolicyStatus", retrievalState: "ACCESS_DENIED" }).evaluationState).toBe("ACCESS_DENIED");
   });
-  it("evaluates complete S3 policy status only", () => {
+  it("evaluates S3 policy status, and ACL grants when Public Access Block is off", () => {
     const pab = ruleEvidence("S3-001", { evidenceId: "pab", sourceApi: "GetPublicAccessBlock", observedFields: { publicAccessBlockEnabled: false } });
     const policy = (isPublic: boolean) => ruleEvidence("S3-001", { evidenceId: "policy", sourceApi: "GetBucketPolicyStatus", observedFields: { isPublic } });
+    const acl = ruleEvidence("S3-001", { evidenceId: "acl", sourceApi: "GetBucketAcl", observedFields: { aclPublic: false } });
     expect(evaluateRule("S3-001", [pab, policy(true)], context).evaluationState).toBe("FAIL");
-    expect(evaluateRule("S3-001", [pab, policy(false)], context).evaluationState).toBe("PASS");
+    expect(evaluateRule("S3-001", [pab, policy(false)], context).evaluationState).toBe("PARTIAL_EVIDENCE");
+    expect(evaluateRule("S3-001", [pab, policy(false), acl], context).evaluationState).toBe("PASS");
   });
   it("evaluates RDS configuration without claiming reachability", () => {
     const result = run("RDS-001", { service: "RDS", sourceApi: "DescribeDBInstances", observedFields: { publiclyAccessible: true } });

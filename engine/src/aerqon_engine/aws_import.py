@@ -15,6 +15,8 @@ evaluation stays in ``evaluate.py``. Mapping rules:
   ``NoSuchBucketPolicy`` -> not public, ``ServerSideEncryptionConfigurationNotFoundError``
   -> no default encryption). ``AccessDenied`` -> ACCESS_DENIED. Any other
   error -> UNAVAILABLE.
+* S3 ACL (collector 1.1.0+): ``aclPublic`` is true when any grant goes to the
+  AllUsers or AuthenticatedUsers group. Older files carry no ACL evidence.
 * RDS: ``PubliclyAccessible`` and ``StorageEncrypted`` per DB instance.
 """
 
@@ -37,6 +39,9 @@ _NOT_CONFIGURED = {
 }
 _API_NAME = {"GetBucketEncryption": "GetEncryptionConfiguration"}  # AERQON rule contract name
 _PAB_FLAGS = ("BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets")
+# ACL grantee groups that make a bucket public (S3 user guide, "Amazon S3 predefined groups").
+_PUBLIC_GROUPS = frozenset({"http://acs.amazonaws.com/groups/global/AllUsers",
+                            "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"})
 
 
 class CollectorFormatError(ValueError):
@@ -141,12 +146,20 @@ def _import_collector(document: object, assessment_id: str) -> tuple[list[dict[s
         location = calls.get("GetBucketLocation", {})
         _require(isinstance(location, dict) and isinstance(location.get("ok", {}), dict), f"Bucket {name} location must be an object.")
         if "ok" in location:
-            region = location["ok"].get("LocationConstraint") or "us-east-1"
+            # null means us-east-1; legacy buckets report "EU" for eu-west-1 (S3 API reference).
+            constraint = location["ok"].get("LocationConstraint")
+            region = {"EU": "eu-west-1"}.get(constraint, constraint) or "us-east-1"
         else:
             region = "unknown"
             notes.append(f"s3://{name}: region unknown ({location.get('error', 'missing')}).")
         for api in ("GetPublicAccessBlock", "GetBucketPolicyStatus", "GetBucketEncryption"):
             _bucket_call(name, region, api, calls.get(api), add)
+        if "GetBucketAcl" in calls:
+            _bucket_call(name, region, "GetBucketAcl", calls["GetBucketAcl"], add)
+        else:
+            # Collector files older than 1.1.0 do not read the ACL. No evidence is
+            # recorded, so S3-001 cannot pass unless Public Access Block is fully enabled.
+            notes.append(f"s3://{name}: bucket ACL not collected (collector older than 1.1.0).")
     return evidence, notes
 
 
@@ -191,7 +204,7 @@ def _bucket_call(name: str, region: str, api: str, call: object, add: Any) -> No
         return
     if "error" in call:
         code = str(call["error"])
-        missing_code, fields = _NOT_CONFIGURED[api]
+        missing_code, fields = _NOT_CONFIGURED.get(api, (None, {}))
         if code == missing_code:
             add(*args, dict(fields), "call", extra=[f"{api} returned {code}: not configured."])
         elif code in _DENIED:
@@ -208,6 +221,12 @@ def _bucket_call(name: str, region: str, api: str, call: object, add: Any) -> No
             add(*args, {"publicAccessBlockEnabled": all(values)}, "call")
         else:
             add(*args, {}, "call", completeness="PARTIAL", extra=["Public access block flags incomplete."])
+    elif api == "GetBucketAcl":
+        grants = body.get("Grants")
+        _require(isinstance(grants, list) and all(isinstance(g, dict) and isinstance(g.get("Grantee", {}), dict) for g in grants),
+                 "GetBucketAcl grants must be a list of objects.")
+        public = any(g.get("Grantee", {}).get("URI") in _PUBLIC_GROUPS for g in grants)
+        add(*args, {"aclPublic": public}, "call")
     elif api == "GetBucketPolicyStatus":
         value = body.get("PolicyStatus", {}).get("IsPublic")
         add(*args, {"isPublic": value} if isinstance(value, bool) else {}, "call", completeness="COMPLETE" if isinstance(value, bool) else "PARTIAL")

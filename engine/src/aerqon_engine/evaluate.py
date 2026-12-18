@@ -278,13 +278,23 @@ def evaluate_rule(rule_id: str, items: object, context: dict[str, Any]) -> dict[
     elif rule_id == "S3-001":
         pab = _scalar(evidence, "GetPublicAccessBlock", "publicAccessBlockEnabled")
         policy = _scalar(evidence, "GetBucketPolicyStatus", "isPublic")
-        if "INVALID" in (pab, policy):
+        # ACL grants matter only when Public Access Block does not ignore them.
+        acl = _scalar(evidence, "GetBucketAcl", "aclPublic")
+        if "INVALID" in (pab, policy, acl):
             check = "INVALID"
         elif "MISSING" in (pab, policy):
             check = "MISSING"
-        else:
+        elif pab and policy:
             # Enabled PAB with a public policy is inconsistent: treat conservatively.
-            check = "INVALID" if (pab and policy) else "VIOLATION" if policy else "COMPLIANT"
+            check = "INVALID"
+        elif policy:
+            check = "VIOLATION"
+        elif pab:
+            check = "COMPLIANT"
+        elif acl == "MISSING":
+            check = "MISSING"
+        else:
+            check = "VIOLATION" if acl else "COMPLIANT"
     else:
         key = {"S3-002": "defaultEncryptionEnabled", "RDS-001": "publiclyAccessible"}.get(rule_id, "storageEncrypted")
         value = _scalar(evidence, rule["requiredEvidence"][0], key)

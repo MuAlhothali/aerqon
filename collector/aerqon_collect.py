@@ -16,7 +16,7 @@ No credentials are written to the file. Import it with:
 Minimum IAM permissions: ec2:DescribeRegions, ec2:DescribeSecurityGroups,
 rds:DescribeDBInstances, s3:ListAllMyBuckets, s3:GetBucketLocation,
 s3:GetBucketPublicAccessBlock, s3:GetBucketPolicyStatus,
-s3:GetEncryptionConfiguration, sts:GetCallerIdentity
+s3:GetEncryptionConfiguration, s3:GetBucketAcl, sts:GetCallerIdentity
 (the AWS managed policy SecurityAudit covers all of them).
 """
 
@@ -34,10 +34,10 @@ from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 COLLECTOR = "aerqon-readonly-collector"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 READ_ONLY_OPERATIONS = frozenset({
     "GetCallerIdentity", "DescribeRegions", "DescribeSecurityGroups", "DescribeDBInstances",
-    "ListBuckets", "GetBucketLocation", "GetPublicAccessBlock", "GetBucketPolicyStatus", "GetBucketEncryption",
+    "ListBuckets", "GetBucketLocation", "GetPublicAccessBlock", "GetBucketPolicyStatus", "GetBucketEncryption", "GetBucketAcl",
 })
 CONFIG = Config(retries={"max_attempts": 5, "mode": "standard"}, user_agent_extra=f"{COLLECTOR}/{VERSION}")
 
@@ -119,13 +119,16 @@ def main(argv: list[str] | None = None) -> int:
         name = bucket["Name"]
         print(f"  s3: {name}", file=sys.stderr)
         location = call("GetBucketLocation", s3.get_bucket_location, Bucket=name)
-        region = (location.get("ok", {}).get("LocationConstraint") or "us-east-1") if "ok" in location else None
+        # LocationConstraint is null for us-east-1 and the legacy "EU" for eu-west-1.
+        constraint = location.get("ok", {}).get("LocationConstraint") if "ok" in location else None
+        region = ({"EU": "eu-west-1"}.get(constraint, constraint) or "us-east-1") if "ok" in location else None
         regional = session.client("s3", region_name=region, config=CONFIG) if region else s3
         buckets[name] = {
             "GetBucketLocation": location,
             "GetPublicAccessBlock": call("GetPublicAccessBlock", regional.get_public_access_block, Bucket=name),
             "GetBucketPolicyStatus": call("GetBucketPolicyStatus", regional.get_bucket_policy_status, Bucket=name),
             "GetBucketEncryption": call("GetBucketEncryption", regional.get_bucket_encryption, Bucket=name),
+            "GetBucketAcl": call("GetBucketAcl", regional.get_bucket_acl, Bucket=name),
         }
 
     document = {
