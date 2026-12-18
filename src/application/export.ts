@@ -2,12 +2,13 @@ import type { AssessmentProjection } from "./assessment-projection";
 import { compareText } from "../domain/evaluate";
 
 // CSV export of evaluations. Spreadsheet apps execute cells that start with
-// =, +, -, @, tab or carriage return as formulas (CSV injection), so such
-// cells are prefixed with an apostrophe. Every cell is quoted and inner quotes
+// =, +, -, @ (or their full-width forms), tab, carriage return or line feed as
+// formulas (CSV injection), including after leading whitespace, so such cells
+// are prefixed with an apostrophe. Every cell is quoted and inner quotes
 // are doubled (RFC 4180). Line breaks are CRLF.
 export function csvCell(value: string | number | boolean | null | undefined): string {
   let text = value === null || value === undefined ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  if (/^(?:\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|[\t\r\n])/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 

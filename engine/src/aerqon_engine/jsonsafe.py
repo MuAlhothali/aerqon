@@ -145,6 +145,8 @@ def parse_bounded(raw: bytes | str, max_bytes: int) -> Json:
 
     try:
         parsed = json.loads(data.decode("utf-8"), parse_constant=reject_constant)
-    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
+    # ValueError covers JSONDecodeError and integers past Python's digit limit,
+    # which would otherwise escape as an unhandled server error.
+    except (UnicodeDecodeError, ValueError, RecursionError) as error:
         raise BoundedJsonError("Malformed JSON.") from error
     return copy_bounded_json(parsed)

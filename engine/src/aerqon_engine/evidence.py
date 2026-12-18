@@ -13,7 +13,9 @@ STRING_FIELDS: Final = (
 _ALLOWED: Final = frozenset(
     {*STRING_FIELDS, "observedFields", "expectedFields", "completeness", "retrievalState", "validationState", "limitations"}
 )
-BOOLEAN_FIELDS: Final = ("publicAccessBlockEnabled", "isPublic", "defaultEncryptionEnabled", "publiclyAccessible", "storageEncrypted", "noAddressIngress")
+BOOLEAN_FIELDS: Final = (
+    "publicAccessBlockEnabled", "isPublic", "defaultEncryptionEnabled", "publiclyAccessible", "storageEncrypted", "noAddressIngress", "aclPublic",
+)
 COMPLETENESS: Final = ("COMPLETE", "PARTIAL", "INSUFFICIENT")
 RETRIEVAL: Final = ("RETRIEVED", "ACCESS_DENIED", "UNAVAILABLE")
 

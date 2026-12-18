@@ -10,8 +10,12 @@
 --     enforced by a composite foreign key;
 --   * a finding can only come from a FAIL evaluation (ACCESS_DENIED, UNKNOWN
 --     or missing evidence never become findings);
+--   * an evaluation may only bind evidence of its own assessment and resource,
+--     observed no later than the evaluation itself;
 --   * a finding can only be RESOLVED by a later PASS evaluation of the same
---     rule on the same resource (a reported fix is never proof);
+--     assessment, rule, rule version and resource that is bound to fresh
+--     evidence (a reported fix is never proof);
+--   * TRUNCATE is refused on the append-only tables as well;
 --   * a remediation action can never mark itself RESOLVED or REOPENED.
 
 CREATE SCHEMA IF NOT EXISTS aerqon;
@@ -161,7 +165,9 @@ CREATE TABLE finding (
   first_seen_at            TIMESTAMPTZ NOT NULL,
   last_seen_at             TIMESTAMPTZ NOT NULL,
   resolved_at              TIMESTAMPTZ,
-  CHECK ((remediation_state = 'RESOLVED') = (resolved_at IS NOT NULL AND resolving_evaluation_pk IS NOT NULL))
+  CHECK ((remediation_state = 'RESOLVED') = (resolved_at IS NOT NULL AND resolving_evaluation_pk IS NOT NULL)),
+  CHECK (last_seen_at >= first_seen_at),
+  CHECK (resolved_at IS NULL OR resolved_at >= first_seen_at)
 );
 
 CREATE TABLE remediation_action (
@@ -203,6 +209,39 @@ CREATE TRIGGER binding_append_only BEFORE UPDATE OR DELETE ON evidence_binding
 CREATE TRIGGER timeline_append_only BEFORE UPDATE OR DELETE ON timeline_event
   FOR EACH ROW EXECUTE FUNCTION reject_history_change();
 
+-- Row triggers do not fire on TRUNCATE, which would erase history in one step.
+CREATE TRIGGER evidence_no_truncate BEFORE TRUNCATE ON evidence
+  FOR EACH STATEMENT EXECUTE FUNCTION reject_history_change();
+CREATE TRIGGER evaluation_no_truncate BEFORE TRUNCATE ON evaluation
+  FOR EACH STATEMENT EXECUTE FUNCTION reject_history_change();
+CREATE TRIGGER binding_no_truncate BEFORE TRUNCATE ON evidence_binding
+  FOR EACH STATEMENT EXECUTE FUNCTION reject_history_change();
+CREATE TRIGGER timeline_no_truncate BEFORE TRUNCATE ON timeline_event
+  FOR EACH STATEMENT EXECUTE FUNCTION reject_history_change();
+
+-- An evaluation may only bind evidence of its own assessment and resource that
+-- was observed no later than the evaluation (no cross-resource or future proof).
+CREATE FUNCTION check_binding() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM evaluation e
+    JOIN evidence ev        ON ev.evidence_pk = NEW.evidence_pk
+    JOIN evidence_source s  ON s.source_pk = ev.source_pk
+    WHERE e.evaluation_pk = NEW.evaluation_pk
+      AND ev.resource_pk = e.resource_pk
+      AND s.assessment_id = e.assessment_id
+      AND ev.observed_at <= e.evaluated_at
+  ) THEN
+    RAISE EXCEPTION 'AERQON: evidence must belong to the same assessment and resource and precede the evaluation'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$;
+
+CREATE TRIGGER binding_matches_evaluation BEFORE INSERT ON evidence_binding
+  FOR EACH ROW EXECUTE FUNCTION check_binding();
+
 CREATE FUNCTION check_finding_proof() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   origin evaluation%ROWTYPE;
@@ -215,9 +254,16 @@ BEGIN
   END IF;
   IF NEW.remediation_state = 'RESOLVED' THEN
     SELECT * INTO proof FROM evaluation WHERE evaluation_pk = NEW.resolving_evaluation_pk;
-    IF proof.state <> 'PASS' OR proof.rule_id <> origin.rule_id OR proof.resource_pk <> origin.resource_pk
-       OR proof.evaluated_at <= origin.evaluated_at THEN
-      RAISE EXCEPTION 'AERQON: RESOLVED needs a later PASS of the same rule on the same resource'
+    IF proof.state IS DISTINCT FROM 'PASS'
+       OR proof.assessment_id IS DISTINCT FROM origin.assessment_id
+       OR proof.rule_id IS DISTINCT FROM origin.rule_id
+       OR proof.rule_version IS DISTINCT FROM origin.rule_version
+       OR proof.resource_pk IS DISTINCT FROM origin.resource_pk
+       OR proof.evaluated_at <= origin.evaluated_at
+       OR NEW.resolved_at < proof.evaluated_at
+       OR NOT EXISTS (SELECT 1 FROM evidence_binding b JOIN evidence ev ON ev.evidence_pk = b.evidence_pk
+                      WHERE b.evaluation_pk = proof.evaluation_pk AND ev.observed_at > origin.evaluated_at) THEN
+      RAISE EXCEPTION 'AERQON: RESOLVED needs a later PASS of the same assessment, rule, version and resource, bound to fresh evidence'
         USING ERRCODE = 'check_violation';
     END IF;
   END IF;

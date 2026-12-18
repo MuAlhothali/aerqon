@@ -197,9 +197,13 @@ export function evaluateRule(ruleId: SupportedRuleId, input: readonly unknown[],
     if (ruleId === "S3-001") {
       const pab = boolean("GetPublicAccessBlock", "publicAccessBlockEnabled");
       const policy = boolean("GetBucketPolicyStatus", "isPublic");
-      check = pab === "INVALID" || policy === "INVALID" ? "INVALID"
+      // ACL grants matter only when Public Access Block does not ignore them.
+      const acl = boolean("GetBucketAcl", "aclPublic");
+      check = pab === "INVALID" || policy === "INVALID" || acl === "INVALID" ? "INVALID"
         : pab === "MISSING" || policy === "MISSING" ? "MISSING"
-        : pab && policy ? "INVALID" : policy ? "VIOLATION" : "COMPLIANT";
+        : pab && policy ? "INVALID" : policy ? "VIOLATION"
+        : pab ? "COMPLIANT"
+        : acl === "MISSING" ? "MISSING" : acl ? "VIOLATION" : "COMPLIANT";
     } else {
       const key = ruleId === "S3-002" ? "defaultEncryptionEnabled" : ruleId === "RDS-001" ? "publiclyAccessible" : "storageEncrypted";
       const value = boolean(rule.requiredEvidence[0], key);

@@ -1,5 +1,6 @@
 import type { EvaluationState, RemediationState, Severity } from "../domain/types";
 import { severityLevels } from "../domain/types";
+import { isTimestamp } from "../schemas/evidence-schema";
 import type { PrototypeProjection } from "./prototype-workflow";
 
 // Assurance metrics are computed from evaluations and the verified workflow,
@@ -54,9 +55,10 @@ export function ratio(numerator: number, denominator: number): Ratio {
 }
 
 function milliseconds(timestamp: string): number {
-  const value = Date.parse(timestamp);
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(timestamp) || !Number.isFinite(value)) throw new Error("Invalid metrics timestamp.");
-  return value;
+  // isTimestamp also rejects dates Date.parse silently rolls over (2026-02-30),
+  // matching the Python engine's validation.
+  if (!isTimestamp(timestamp)) throw new Error("Invalid metrics timestamp.");
+  return Date.parse(timestamp);
 }
 
 export function computeMetrics(input: MetricsInput): AssuranceMetrics {
@@ -66,7 +68,10 @@ export function computeMetrics(input: MetricsInput): AssuranceMetrics {
   const conclusive = inScope.filter((state) => state === "PASS" || state === "FAIL").length;
   const gaps = states.filter((state) => state === "UNKNOWN" || state === "PARTIAL_EVIDENCE" || state === "ACCESS_DENIED").length;
   const bySeverity = Object.fromEntries(severityLevels.map((level) => [level, 0])) as Record<Severity, number>;
-  for (const finding of input.findings) bySeverity[finding.severity]++;
+  for (const finding of input.findings) {
+    if (!Object.hasOwn(bySeverity, finding.severity)) throw new Error("Unknown severity.");
+    bySeverity[finding.severity]++;
+  }
   const resolved = input.findings.filter((finding) => finding.remediationState === "RESOLVED");
   const durations = resolved.map((finding) => {
     if (!finding.resolvedAt) throw new Error("A resolved finding requires its verification time.");

@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Compared byte for byte, or run inside Linux containers: LF on every OS.
+contracts/** text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+# Windows batch files need CRLF.
+*.bat text eol=crlf

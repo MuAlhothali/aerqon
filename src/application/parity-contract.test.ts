@@ -13,7 +13,8 @@ describe("cross-language parity contract", () => {
   it("matches the committed contract exactly", () => {
     const generated = JSON.stringify(buildParityCases(), null, 2) + "\n";
     if (process.env.UPDATE_PARITY === "1") writeFileSync(file, generated);
-    expect(readFileSync(file, "utf8")).toBe(generated);
+    // A Windows checkout may hold CRLF line endings; the contract is the content.
+    expect(readFileSync(file, "utf8").replace(/\r\n/g, "\n")).toBe(generated);
   });
   it("covers every evaluation state", () => {
     const states = new Set(buildParityCases().evaluations.map((item) => (item.expected as { evaluationState: string }).evaluationState));

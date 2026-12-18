@@ -159,3 +159,11 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Real AWS data never goes into this public repository: collector output
+# (holds the full account ID), owner-account exports and local run kits.
+aerqon-evidence-*.json
+local-data/
+
+# Graphify knowledge-graph output
+graphify-out/

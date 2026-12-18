@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse, Response
 from . import __version__
 from .evaluate import EVALUATION_STATES, EvaluationContextError, evaluate_assessment, evaluate_rule
 from .jsonsafe import BoundedJsonError, is_timestamp, nonempty, parse_bounded
-from .metrics import MetricsError, compute_metrics
+from .metrics import SEVERITIES, MetricsError, compute_metrics
 from .rules import CONFIDENCE_POLICY, RULES
 
 MAX_BODY_BYTES: Final = 1_048_576
@@ -66,11 +66,17 @@ def create_app() -> FastAPI:
     async def request_error(_: Request, error: RequestError) -> JSONResponse:
         return JSONResponse({"error": error.message}, status_code=error.status)
 
+    @app.exception_handler(Exception)
+    async def unexpected_error(_: Request, __: Exception) -> JSONResponse:
+        # Runs outside the header middleware, so the headers are set here too.
+        # The message is generic: internal details never reach the client.
+        return JSONResponse({"error": "Internal error."}, status_code=500, headers=_SECURITY_HEADERS)
+
     async def body(request: Request) -> dict[str, Any]:
         if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
             raise RequestError(415, "Expected application/json.")
         declared = request.headers.get("content-length")
-        if declared is not None and (not declared.isdigit() or int(declared) > MAX_BODY_BYTES):
+        if declared is not None and (not (declared.isascii() and declared.isdigit()) or int(declared) > MAX_BODY_BYTES):
             raise RequestError(413, "Request body exceeds the size limit.")
         chunks: list[bytes] = []
         size = 0
@@ -103,7 +109,7 @@ def create_app() -> FastAPI:
     async def evaluate(request: Request) -> dict[str, Any]:
         data = await body(request)
         only(data, "ruleId", "context", "evidence")
-        if data.get("ruleId") not in RULES:
+        if not isinstance(data.get("ruleId"), str) or data["ruleId"] not in RULES:
             raise RequestError(422, "Unsupported rule.")
         try:
             evaluation = evaluate_rule(data["ruleId"], data.get("evidence"), data.get("context"))  # type: ignore[arg-type]
@@ -121,7 +127,8 @@ def create_app() -> FastAPI:
         excluded_raw = data.get("excludedChecks", [])
         if not isinstance(excluded_raw, list) or not all(
             isinstance(item, dict) and set(item) == {"ruleId", "resourceId"}
-            and item["ruleId"] in RULES and nonempty(item["resourceId"]) for item in excluded_raw
+            and isinstance(item["ruleId"], str) and item["ruleId"] in RULES and nonempty(item["resourceId"])
+            for item in excluded_raw
         ):
             raise RequestError(422, "Invalid explicit resource/control scope.")
         excluded = {(item["ruleId"], item["resourceId"]) for item in excluded_raw}
@@ -166,9 +173,11 @@ def _check_metrics_input(evaluations: list[Any], findings: list[Any]) -> None:
                for e in evaluations):
         raise MetricsError("Invalid evaluation state.")
     states = ("OPEN", "ACKNOWLEDGED", "IN_PROGRESS", "RISK_ACCEPTED", "RESOLVED", "REOPENED")
-    allowed = {"severity", "remediationState", "detectedAt", "resolvedAt", "evidenceFreshness", "origin"}
+    required = {"severity", "remediationState", "detectedAt", "evidenceFreshness", "origin"}
+    allowed = required | {"resolvedAt"}
     for finding in findings:
-        if (not isinstance(finding, dict) or not set(finding) <= allowed
+        if (not isinstance(finding, dict) or not required <= set(finding) <= allowed
+                or finding["severity"] not in SEVERITIES
                 or finding.get("remediationState") not in states
                 or finding.get("evidenceFreshness") not in ("FRESH", "HISTORICAL", "MISSING")
                 or finding.get("origin") not in ("BASELINE", "RECHECK")

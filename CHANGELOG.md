@@ -5,6 +5,30 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 
 ## [Unreleased]
 
+### Security
+
+- **Database trust rules close six gaps.** A finding could be RESOLVED by a PASS from another assessment, by a PASS of another rule version, or by a PASS bound to no evidence; an evaluation could bind evidence of another resource or evidence observed after it; `TRUNCATE` erased the append-only tables; and a resolution could predate detection. Triggers and checks now refuse all of them, and `db/tests/trust-rules.sql` has a test for each.
+- **Engine service no longer fails with HTTP 500 on malformed input.** A `ruleId` that is not a string, an integer past Python's digit limit, a finding without `severity` or another required field, a non-ASCII `Content-Length` and a year `0000` timestamp each produced an unhandled server error. They now get a JSON 4xx answer, and any unexpected error returns a generic JSON 500 with the security headers and no internal detail.
+- **`import-aws` and `export-sql` refuse malformed collector files with a message** instead of a Python traceback (wrong types at any level, or JSON nested too deeply). Files are read up to the size limit only.
+- CSV export also neutralises formulas after leading whitespace, after a line feed, and with full-width `＝ ＋ － ＠` signs.
+- `.gitignore` keeps real AWS data out of this public repository: collector output (`aerqon-evidence-*.json`, which holds the full account ID) and `local-data/`.
+- `semver` upgraded to 7.8.6 / 6.3.2 (moderate ReDoS advisory GHSA-rfgr-cjwv-66j6, development dependency only).
+
+- **S3-001 1.3.0: a bucket made public by its ACL no longer passes.** End-to-end testing of the collector against a simulated AWS account found that S3-001 1.2.0 returned PASS for a bucket readable by AllUsers through its ACL, because it read the bucket policy only. The collector (1.1.0) now reads `GetBucketAcl` (covered by `SecurityAudit`). A grant to AllUsers or AuthenticatedUsers fails unless Public Access Block is fully enabled, and with Public Access Block off a missing ACL observation stays PARTIAL_EVIDENCE instead of passing. TypeScript, Python, the parity contract and the database catalogue are updated together; 1.2.0 stays in the catalogue as a retired version so earlier owner exports still load.
+
+### Fixed
+
+- Two database trust tests could pass for the wrong reason: the "PASS from another assessment" test built a PASS with no evidence, so the no-evidence check refused it first. Each test now changes one condition against an otherwise valid PASS, and a positive control proves that valid PASS is accepted (found by the Graphify review on this pull request).
+- A missing `ListBuckets` entry in a collector file is reported as not collected, like the regional calls.
+- `export-sql` marks a remediation action IN_PROGRESS only when the recheck observed the fix; otherwise it stays OPEN.
+- Buckets whose `GetBucketLocation` returns the legacy `EU` value were queried in a region named "EU", which failed. The collector and importer now map `EU` to `eu-west-1` (S3 API reference).
+- A security-group or RDS call missing from a collector file was read as "no resources in this region". It is now reported as not collected.
+- `export-sql` used the same surrogate keys for every assessment, so a second owner assessment could not be loaded into the same database, and a second assessment of the same account collided on its resources. Each assessment now gets its own key block, and existing resources are reused.
+- `export-sql` gave every finding priority P1 and the security-group remediation text. It now uses the band from `src/domain/prioritize.ts` and each rule's own remediation guidance and verification condition.
+- A security group with more observations than the per-resource limit now fails with an error that names it.
+- The cross-language parity test failed on Windows checkouts because of CRLF line endings. The test compares content, and `.gitattributes` keeps the contract, shell scripts and Dockerfiles on LF.
+- TypeScript metrics refuse unknown severities and impossible dates such as `2026-02-30`, matching the Python engine.
+
 ## [1.6.0] - 2026-12-15
 
 A real database and a first contact with real AWS data, both read-only and both guarded by the same trust rules.

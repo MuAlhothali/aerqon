@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from .aws_import import PLAIN_NAMES, CollectorFormatError, evaluate_owner_evidence, import_collector, mask_account
 from .evaluate import EvaluationContextError, evaluate_assessment
@@ -23,6 +24,22 @@ from .sql_export import export_sql
 
 MAX_FILE_BYTES = 1_048_576
 MAX_COLLECTOR_BYTES = 16 * 1_048_576
+
+
+def _read_limited(path: Path, limit: int) -> bytes:
+    """Read at most limit + 1 bytes, so an oversized file is detected without loading it."""
+    with path.open("rb") as handle:
+        return handle.read(limit + 1)
+
+
+def _load_collector(path: Path) -> Any:
+    raw = _read_limited(path, MAX_COLLECTOR_BYTES)
+    if len(raw) > MAX_COLLECTOR_BYTES:
+        raise CollectorFormatError(f"{path.name} exceeds 16 MiB.")
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except RecursionError as error:
+        raise CollectorFormatError(f"{path.name} is nested too deeply.") from error
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "assess":
         try:
-            evidence = parse_bounded(args.file.read_bytes()[: MAX_FILE_BYTES + 1], MAX_FILE_BYTES)
+            evidence = parse_bounded(_read_limited(args.file, MAX_FILE_BYTES), MAX_FILE_BYTES)
             evaluations = evaluate_assessment(evidence, args.assessment, args.at,
                                               rule_ids=RULE_PACKS[args.pack] if args.pack else None)
         except (OSError, BoundedJsonError, EvaluationContextError) as error:
@@ -75,7 +92,9 @@ def main(argv: list[str] | None = None) -> int:
         return _import_aws(args)
     if args.command == "export-sql":
         try:
-            documents = [json.loads(path.read_bytes()[: MAX_COLLECTOR_BYTES + 1].decode("utf-8")) for path in (args.baseline, args.recheck)]
+            documents = [_load_collector(path) for path in (args.baseline, args.recheck)]
+            if not all(isinstance(item, dict) for item in documents):
+                raise CollectorFormatError("Collector file must be a JSON object.")
             print(export_sql(documents[0], documents[1], args.assessment, args.workspace), end="")
         except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError, EvaluationContextError) as error:
             print(f"aerqon-engine: {error}", file=sys.stderr)
@@ -92,10 +111,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _import_aws(args: argparse.Namespace) -> int:
     try:
-        raw = args.file.read_bytes()[: MAX_COLLECTOR_BYTES + 1]
-        if len(raw) > MAX_COLLECTOR_BYTES:
-            raise CollectorFormatError("Collector file exceeds 16 MiB.")
-        document = json.loads(raw.decode("utf-8"))
+        document = _load_collector(args.file)
         evidence, notes = import_collector(document, args.assessment)
         at = args.at or dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         evaluations = evaluate_owner_evidence(evidence, args.assessment, at, list(RULE_PACKS[args.pack]))

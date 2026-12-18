@@ -88,20 +88,32 @@ RULES: Final[dict[str, dict[str, Any]]] = {
         "service": "S3",
         "applicableResourceType": "AWS::S3::Bucket",
         "category": "DATA_EXPOSURE",
-        "description": "Evaluates complete policy-status evidence for public exposure.",
+        "description": (
+            "Evaluates bucket-policy status and bucket ACL grants for public exposure; "
+            "ACL grants count unless Public Access Block is fully enabled."
+        ),
         "requiredEvidence": [
             "GetPublicAccessBlock",
-            "GetBucketPolicyStatus"
+            "GetBucketPolicyStatus",
+            "GetBucketAcl"
         ],
-        "evaluationContract": "Policy status must be available to reach PASS or FAIL.",
+        "evaluationContract": (
+            "Policy status is required to reach PASS or FAIL; ACL grants are also required for PASS "
+            "unless Public Access Block is fully enabled."
+        ),
         "defaultSeverity": "HIGH",
         "severityRationale": "Public buckets may expose data.",
-        "remediationGuidance": "Review bucket policy and public access controls.",
-        "verificationCondition": "A recheck returns IsPublic false with complete evidence.",
+        "remediationGuidance": "Review bucket policy, bucket ACL grants and public access controls.",
+        "verificationCondition": (
+            "A recheck returns IsPublic false and no public ACL grant left effective by Public Access Block, "
+            "with complete evidence."
+        ),
         "knownLimitations": [
-            "Public Access Block disabled alone is a configuration signal, not confirmed public access."
+            "Public Access Block disabled alone is a configuration signal, not confirmed public access.",
+            "Object ACLs, access points and account-level Public Access Block are not evaluated; "
+            "a partly enabled Public Access Block counts as disabled."
         ],
-        "version": "1.2.0"
+        "version": "1.3.0"
     },
     "S3-002": {
         "ruleId": "S3-002",

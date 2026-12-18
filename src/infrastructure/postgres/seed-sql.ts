@@ -26,6 +26,15 @@ const packReleases: Record<keyof typeof rulePacks, [string, string]> = {
   "aerqon-core-1.5": ["1.5.0", "Seven configuration checks, adds open database ports."],
 };
 
+// Superseded rule versions stay in the catalogue so evaluations recorded under
+// them (for example owner exports made before S3-001 1.3.0) still load. They
+// are in no pack, and the trust triggers never let them prove a newer version.
+export const retiredRuleVersions = Object.freeze([
+  Object.freeze({ ruleId: "S3-001", version: "1.2.0", title: "Public exposure indicators", service: "S3", applicableResourceType: "AWS::S3::Bucket",
+    defaultSeverity: "HIGH", requiredEvidence: Object.freeze(["GetPublicAccessBlock", "GetBucketPolicyStatus"]),
+    verificationCondition: "A recheck returns IsPublic false with complete evidence." }),
+]);
+
 export function sqlLiteral(value: unknown): string {
   if (value === null || value === undefined) return "NULL";
   if (typeof value === "number") { if (!Number.isFinite(value)) throw new Error("Non-finite number in seed."); return String(value); }
@@ -57,7 +66,7 @@ export function buildSeedSql(workspaces: readonly SeedWorkspace[]): string {
     (Object.keys(rulePacks) as (keyof typeof rulePacks)[]).map((id) => [sqlLiteral(id), sqlLiteral(packReleases[id][0]), sqlLiteral(packReleases[id][1])])));
   const rules = (Object.keys(ruleDefinitions) as SupportedRuleId[]).sort(compareText).map((id) => ruleDefinitions[id]);
   out.push(insert("rule", ["rule_id", "version", "plain_name", "title", "service", "resource_type", "default_severity", "required_evidence", "verification"],
-    rules.map((r) => [r.ruleId, r.version, plainRuleNames[r.ruleId as SupportedRuleId], r.title, r.service, r.applicableResourceType, r.defaultSeverity, r.requiredEvidence, r.verificationCondition].map(sqlLiteral))));
+    [...rules, ...retiredRuleVersions].map((r) => [r.ruleId, r.version, plainRuleNames[r.ruleId as SupportedRuleId], r.title, r.service, r.applicableResourceType, r.defaultSeverity, r.requiredEvidence, r.verificationCondition].map(sqlLiteral))));
   out.push(insert("pack_rule", ["pack_id", "rule_id", "version"],
     (Object.entries(rulePacks) as [string, readonly SupportedRuleId[]][]).flatMap(([pack, ids]) => [...ids].sort(compareText).map((id) => [pack, id, ruleDefinitions[id].version].map(sqlLiteral)))));
   const controls = new Map<string, string[]>();
