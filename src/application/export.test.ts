@@ -8,6 +8,14 @@ describe("CSV export", () => {
     for (const prefix of ["+", "-", "@", "\t", "\r"]) expect(csvCell(prefix + "1").startsWith("\"'")).toBe(true);
     expect(csvCell("sg-demo-admin")).toBe("\"sg-demo-admin\"");
     expect(csvCell(null)).toBe("\"\"");
+  });
+  it("neutralises formulas hidden behind whitespace, line feeds and full-width signs", () => {
+    // Source-shaped values (resource IDs) are untrusted and reach the export verbatim.
+    for (const value of [" =1+1", "\u00a0=1", "\n=1", "\uFF1D1+1", "\uFF0B1", "\uFF0D1", "\uFF20SUM(A1)", " \t@x"]) {
+      expect(csvCell(value).startsWith("\"'")).toBe(true);
+    }
+    expect(csvCell("a=1")).toBe("\"a=1\"");
+    expect(csvCell("-")).toBe("\"'-\"");
     expect(toCsv([["a", 1], ["b", true]])).toBe("\"a\",\"1\"\r\n\"b\",\"true\"\r\n");
   });
   it("exports one labelled row per resource evaluation", () => {

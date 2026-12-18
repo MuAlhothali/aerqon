@@ -193,3 +193,78 @@ def test_export_sql_refuses_mismatched_snapshots() -> None:
     with pytest.raises(ValueError):
         export_sql(document(), document(account="000000000000", collectedAt="2026-12-16T00:00:00.000Z"), "owner-test", "x")
     assert literal("a'b") == "'a''b'" and literal(None) == "NULL" and literal([]) == "ARRAY[]::text[]"
+
+
+# --- Hardening: malformed collector files, silent gaps, export consistency ---
+
+def _region(doc: dict) -> dict:
+    return doc["regions"]["me-central-1"]
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda d: _region(d).update(DescribeSecurityGroups=[]),
+    lambda d: _region(d).update(DescribeSecurityGroups={"ok": []}),
+    lambda d: _region(d)["DescribeSecurityGroups"]["ok"].update(SecurityGroups=["x"]),
+    lambda d: _region(d)["DescribeSecurityGroups"]["ok"]["SecurityGroups"][2].update(IpPermissions=["x"]),
+    lambda d: _region(d)["DescribeSecurityGroups"]["ok"]["SecurityGroups"][2]["IpPermissions"][0].update(IpRanges=["x"]),
+    lambda d: _region(d)["DescribeDBInstances"]["ok"].update(DBInstances=["x"]),
+    lambda d: d["s3"]["buckets"]["new-bucket"].update(GetBucketLocation={"ok": "x"}),
+    lambda d: d["s3"]["buckets"]["new-bucket"].update(GetPublicAccessBlock={"ok": []}),
+])
+def test_unexpected_shapes_are_format_errors_not_crashes(mutate, tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    doc = copy.deepcopy(document())
+    mutate(doc)
+    with pytest.raises(CollectorFormatError):
+        import_collector(doc, "owner-test")
+    source = tmp_path / "bad.json"
+    source.write_text(json.dumps(doc), encoding="utf-8")
+    assert main(["import-aws", str(source), "--assessment", "owner-test", "--at", "2026-12-15T10:05:00.000Z"]) == 2
+    assert "aerqon-engine:" in capsys.readouterr().err
+
+
+def test_deeply_nested_collector_file_is_refused_cleanly(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    source = tmp_path / "deep.json"
+    source.write_text('{"a":' * 100_000 + "1" + "}" * 100_000, encoding="utf-8")
+    assert main(["import-aws", str(source), "--assessment", "owner-test"]) == 2
+    assert "aerqon-engine:" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("api", ["DescribeSecurityGroups", "DescribeDBInstances"])
+def test_missing_or_empty_calls_are_reported_not_treated_as_zero_resources(api: str) -> None:
+    for value in (None, {}):
+        doc = copy.deepcopy(document())
+        if value is None:
+            del _region(doc)[api]
+        else:
+            _region(doc)[api] = value
+        _, notes = import_collector(doc, "owner-test")
+        assert any(note.startswith("me-central-1:") and "not collected" in note for note in notes), notes
+
+
+def test_export_uses_each_rules_remediation_and_the_app_priority_heuristic() -> None:
+    from aerqon_engine.rules import RULES
+
+    sql = export_sql(document(), fixed_open_group(document(collectedAt="2026-12-15T11:00:00.000Z")), "owner-test", "Test account")
+    assert RULES["RDS-002"]["remediationGuidance"].replace("'", "''") in sql
+    assert RULES["S3-001"]["remediationGuidance"].replace("'", "''") in sql
+    assert sql.count("Restrict the rule to approved internal ranges.") == 0
+    # severity HIGH + confidence HIGH with no context scores 7 in src/domain/prioritize.ts: P2, never a blanket P1.
+    assert "'P1'" not in sql and "'P2'" in sql
+
+
+def test_oversized_security_group_error_names_the_resource() -> None:
+    doc = copy.deepcopy(document())
+    group = _region(doc)["DescribeSecurityGroups"]["ok"]["SecurityGroups"][2]
+    group["IpPermissions"][0]["IpRanges"] = [{"CidrIp": f"10.{i // 256}.{i % 256}.0/24"} for i in range(300)]
+    evidence, _ = import_collector(doc, "owner-test")
+    with pytest.raises(Exception, match="sg-0open"):
+        evaluate_owner_evidence(evidence, "owner-test", "2026-12-15T10:05:00.000Z", list(RULE_PACKS["aerqon-core-1.5"]))
+
+
+def test_assessments_get_separate_key_blocks_within_integer_range() -> None:
+    from aerqon_engine.sql_export import KEY_BLOCK, key_base
+
+    bases = {key_base(f"owner-review-{n}") for n in range(50)}
+    assert len(bases) == 50
+    assert all(base >= 1_000_000 and base + KEY_BLOCK <= 2_147_483_647 for base in bases)
+    assert key_base("owner-review-1") == key_base("owner-review-1")

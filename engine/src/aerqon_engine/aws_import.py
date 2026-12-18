@@ -23,8 +23,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .evaluate import canonical, evaluate_assessment, resource_identity
-from .jsonsafe import is_timestamp
+from .evaluate import EvaluationContextError, canonical, evaluate_assessment, resource_identity
+from .jsonsafe import LIMITS, is_timestamp
 
 SOURCE_ID = "owner-aws-readonly"
 LIMITATIONS = ["OWNER ACCOUNT", "READ-ONLY COLLECTION", "POINT-IN-TIME CONFIGURATION SNAPSHOT"]
@@ -54,7 +54,28 @@ def _require(condition: bool, message: str) -> None:
 
 
 def import_collector(document: object, assessment_id: str) -> tuple[list[dict[str, Any]], list[str]]:
-    """Return (evidence, notes). Notes explain anything that could not be collected."""
+    """Return (evidence, notes). Notes explain anything that could not be collected.
+
+    The document is untrusted: any value of an unexpected type is a format
+    error with a clear message, never an unhandled exception.
+    """
+    try:
+        return _import_collector(document, assessment_id)
+    except (AttributeError, TypeError, KeyError, IndexError) as error:
+        raise CollectorFormatError(f"Collector file has an unexpected shape ({type(error).__name__}).") from error
+
+
+def _call_result(call: object) -> dict[str, Any] | None:
+    """The response of one recorded call, or None when it is missing or empty."""
+    if call is None or call == {}:
+        return None
+    _require(isinstance(call, dict) and ("ok" in call or "error" in call), "Each recorded call must hold 'ok' or 'error'.")
+    assert isinstance(call, dict)
+    _require("error" in call or isinstance(call["ok"], dict), "A call's 'ok' value must be an object.")
+    return call
+
+
+def _import_collector(document: object, assessment_id: str) -> tuple[list[dict[str, Any]], list[str]]:
     _require(isinstance(document, dict), "Collector file must be a JSON object.")
     assert isinstance(document, dict)
     _require(document.get("collector") == "aerqon-readonly-collector", "Not an AERQON collector file.")
@@ -86,18 +107,25 @@ def import_collector(document: object, assessment_id: str) -> tuple[list[dict[st
     for region in sorted(regions):
         data = regions[region]
         _require(isinstance(data, dict), f"Region {region} must be an object.")
-        groups = data.get("DescribeSecurityGroups", {})
-        if "error" in groups:
+        # A missing call is "not collected", never "no resources": an absent
+        # observation must not read as a clean region.
+        groups = _call_result(data.get("DescribeSecurityGroups"))
+        if groups is None:
+            notes.append(f"{region}: security groups not collected (missing from the collector file).")
+        elif "error" in groups:
             notes.append(f"{region}: security groups not collected ({groups['error']}).")
         else:
-            for group in groups.get("ok", {}).get("SecurityGroups", []):
+            for group in _list(groups["ok"].get("SecurityGroups", []), "SecurityGroups"):
+                _require(isinstance(group, dict), "Each security group must be an object.")
                 _security_group(group, region, add)
-        dbs = data.get("DescribeDBInstances", {})
-        if "error" in dbs:
+        dbs = _call_result(data.get("DescribeDBInstances"))
+        if dbs is None:
+            notes.append(f"{region}: RDS instances not collected (missing from the collector file).")
+        elif "error" in dbs:
             notes.append(f"{region}: RDS instances not collected ({dbs['error']}).")
         else:
-            for db in dbs.get("ok", {}).get("DBInstances", []):
-                _require(isinstance(db.get("DBInstanceIdentifier"), str), "DB instance without identifier.")
+            for db in _list(dbs["ok"].get("DBInstances", []), "DBInstances"):
+                _require(isinstance(db, dict) and isinstance(db.get("DBInstanceIdentifier"), str), "DB instance without identifier.")
                 fields = {k: db[src] for k, src in (("publiclyAccessible", "PubliclyAccessible"), ("storageEncrypted", "StorageEncrypted"))
                           if isinstance(db.get(src), bool)}
                 complete = "COMPLETE" if len(fields) == 2 else "PARTIAL"
@@ -111,6 +139,7 @@ def import_collector(document: object, assessment_id: str) -> tuple[list[dict[st
         calls = s3["buckets"][name]
         _require(isinstance(calls, dict), f"Bucket {name} must be an object.")
         location = calls.get("GetBucketLocation", {})
+        _require(isinstance(location, dict) and isinstance(location.get("ok", {}), dict), f"Bucket {name} location must be an object.")
         if "ok" in location:
             region = location["ok"].get("LocationConstraint") or "us-east-1"
         else:
@@ -121,6 +150,12 @@ def import_collector(document: object, assessment_id: str) -> tuple[list[dict[st
     return evidence, notes
 
 
+def _list(value: object, label: str) -> list[Any]:
+    _require(isinstance(value, list), f"{label} must be a list.")
+    assert isinstance(value, list)
+    return value
+
+
 def _security_group(group: dict[str, Any], region: str, add: Any) -> None:
     group_id = group.get("GroupId")
     _require(isinstance(group_id, str), "Security group without GroupId.")
@@ -129,6 +164,7 @@ def _security_group(group: dict[str, Any], region: str, add: Any) -> None:
     _require(isinstance(permissions, list), "IpPermissions must be a list.")
     address_rules = 0
     for index, permission in enumerate(permissions):
+        _require(isinstance(permission, dict), "Each ingress permission must be an object.")
         protocol = permission.get("IpProtocol")
         base: dict[str, Any] = {"protocol": protocol}
         if "FromPort" in permission and protocol not in ("-1", -1):
@@ -164,6 +200,7 @@ def _bucket_call(name: str, region: str, api: str, call: object, add: Any) -> No
             add(*args, {}, "call", retrieval="UNAVAILABLE", completeness="INSUFFICIENT", extra=[f"{api} failed ({code})."])
         return
     body = call["ok"]
+    _require(isinstance(body, dict), f"{api} response must be an object.")
     if api == "GetPublicAccessBlock":
         config = body.get("PublicAccessBlockConfiguration", {})
         values = [config.get(flag) for flag in _PAB_FLAGS]
@@ -195,5 +232,11 @@ def evaluate_owner_evidence(evidence: list[dict[str, Any]], assessment_id: str, 
         groups.setdefault(canonical(resource_identity(item)), []).append(item)
     evaluations: list[dict[str, Any]] = []
     for key in sorted(groups):
-        evaluations.extend(evaluate_assessment(groups[key], assessment_id, evaluated_at, rule_ids=rule_ids))
+        try:
+            evaluations.extend(evaluate_assessment(groups[key], assessment_id, evaluated_at, rule_ids=rule_ids))
+        except EvaluationContextError as error:
+            resource = groups[key][0]
+            raise EvaluationContextError(
+                f"{resource['resourceId']} ({resource['region']}): {error} {len(groups[key])} observations exceed the per-resource limit."
+                if len(groups[key]) > LIMITS["array"] else f"{resource['resourceId']} ({resource['region']}): {error}") from error
     return evaluations

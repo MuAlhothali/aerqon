@@ -25,4 +25,12 @@ describe("assurance metrics", () => {
     expect(() => computeMetrics({ evaluations: [], findings: [finding] })).toThrow(/verification time/);
     expect(() => computeMetrics({ evaluations: [], findings: [{ ...finding, resolvedAt: "2026-01-01T00:00:00.000Z" }] })).toThrow(/precede/);
   });
+  it("refuses unknown severities and impossible dates like the Python engine", () => {
+    const finding = { severity: "HIGH" as const, remediationState: "RESOLVED" as const, detectedAt: "2026-01-01T00:00:00.000Z",
+      evidenceFreshness: "FRESH" as const, origin: "BASELINE" as const };
+    const unknown = { ...finding, remediationState: "OPEN" as const, severity: "BANANA" as unknown as "HIGH" };
+    expect(() => computeMetrics({ evaluations: [], findings: [unknown] })).toThrow(/Unknown severity/);
+    // Date.parse rolls 2026-02-30 over to March 2; it is not a valid timestamp.
+    expect(() => computeMetrics({ evaluations: [], findings: [{ ...finding, resolvedAt: "2026-02-30T00:00:00.000Z" }] })).toThrow(/timestamp/);
+  });
 });

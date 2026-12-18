@@ -52,6 +52,28 @@ SELECT pg_temp.expect_rejected('unknown evaluation states are refused',
   $q$INSERT INTO evaluation SELECT 9003, 'x', assessment_id, snapshot, rule_id, rule_version, resource_pk, 'PROBABLY_FINE', severity, confidence, diagnostic_code, rationale, evaluated_at FROM evaluation LIMIT 1$q$);
 SELECT pg_temp.expect_rejected('unknown data classifications are refused',
   $q$INSERT INTO assessment VALUES ('real-1', 'x', 'aerqon-core-1.5', 'CUSTOMER', '000000000000', ARRAY['us-east-1'], 'x', 'x', now())$q$);
+SELECT pg_temp.expect_rejected('RESOLVED by a PASS from another assessment is refused',
+  $q$WITH a AS (INSERT INTO assessment SELECT 'trust-other', workspace_name, pack_id, classification, account_placeholder, regions, trigger_reason, scope, assessed_at FROM assessment LIMIT 1 RETURNING 1),
+          p AS (INSERT INTO evaluation SELECT 9101, 'trust-other-pass', 'trust-other', 'RECHECK', o.rule_id, o.rule_version, o.resource_pk, 'PASS', o.severity, 'HIGH', 'X', 'x', o.evaluated_at + interval '1 day'
+                FROM finding f JOIN evaluation o ON o.evaluation_pk = f.evaluation_pk, a WHERE f.verification = 'STILL_OPEN' LIMIT 1 RETURNING 1)
+     UPDATE finding SET remediation_state = 'RESOLVED', resolved_at = now(), resolving_evaluation_pk = 9101
+     WHERE finding_pk = (SELECT min(finding_pk) FROM finding, p WHERE verification = 'STILL_OPEN')$q$);
+SELECT pg_temp.expect_rejected('RESOLVED by a PASS bound to no evidence is refused',
+  $q$WITH p AS (INSERT INTO evaluation SELECT 9102, 'trust-bare-pass', o.assessment_id, 'RECHECK', o.rule_id, o.rule_version, o.resource_pk, 'PASS', o.severity, 'HIGH', 'X', 'x', o.evaluated_at + interval '1 day'
+                FROM finding f JOIN evaluation o ON o.evaluation_pk = f.evaluation_pk WHERE f.verification = 'STILL_OPEN' LIMIT 1 RETURNING 1)
+     UPDATE finding SET remediation_state = 'RESOLVED', resolved_at = now(), resolving_evaluation_pk = 9102
+     WHERE finding_pk = (SELECT min(finding_pk) FROM finding, p WHERE verification = 'STILL_OPEN')$q$);
+SELECT pg_temp.expect_rejected('evidence of another resource cannot be bound to an evaluation',
+  $q$INSERT INTO evidence_binding (evaluation_pk, evidence_pk, source_pk)
+     SELECT e.evaluation_pk, ev.evidence_pk, ev.source_pk FROM evaluation e JOIN evidence ev ON ev.resource_pk <> e.resource_pk LIMIT 1$q$);
+SELECT pg_temp.expect_rejected('evidence observed after the evaluation cannot be bound to it',
+  $q$INSERT INTO evidence_binding (evaluation_pk, evidence_pk, source_pk)
+     SELECT e.evaluation_pk, ev.evidence_pk, ev.source_pk FROM evaluation e JOIN evidence ev ON ev.resource_pk = e.resource_pk AND ev.observed_at > e.evaluated_at
+     WHERE NOT EXISTS (SELECT 1 FROM evidence_binding b WHERE b.evaluation_pk = e.evaluation_pk AND b.evidence_pk = ev.evidence_pk) LIMIT 1$q$);
+SELECT pg_temp.expect_rejected('TRUNCATE cannot erase append-only history',
+  $q$TRUNCATE timeline_event$q$);
+SELECT pg_temp.expect_rejected('a resolution cannot predate detection',
+  $q$UPDATE finding SET resolved_at = first_seen_at - interval '1 year' WHERE remediation_state = 'RESOLVED'$q$);
 ROLLBACK;
 
 -- Positive check: every resolved finding has a later PASS with fresh evidence.
