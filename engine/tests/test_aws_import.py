@@ -318,3 +318,21 @@ def test_old_collector_files_say_the_acl_was_not_collected() -> None:
 def test_malformed_acl_is_a_format_error() -> None:
     with pytest.raises(CollectorFormatError):
         import_collector(_bucket_doc({"ok": {"Grants": "x"}}), "owner-test")
+
+
+@pytest.mark.parametrize("listing", [None, {}])
+def test_missing_bucket_listing_is_reported(listing: object) -> None:
+    doc = copy.deepcopy(document())
+    if listing is None:
+        del doc["s3"]["ListBuckets"]
+    else:
+        doc["s3"]["ListBuckets"] = listing
+    _, notes = import_collector(doc, "owner-test")
+    assert "S3 buckets not listed (missing from the collector file)." in notes
+
+
+def test_actions_claim_progress_only_for_an_observed_change() -> None:
+    sql = export_sql(document(), fixed_open_group(document(collectedAt="2026-12-15T11:00:00.000Z")), "owner-test", "Test account")
+    actions = sql.split("INSERT INTO remediation_action")[1].split(";\n")[0]
+    assert actions.count("'IN_PROGRESS'") == 2   # the two verified security-group fixes
+    assert "'OPEN'" in actions

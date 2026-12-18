@@ -191,7 +191,10 @@ def export_sql(baseline: dict[str, Any], recheck: dict[str, Any], assessment_id:
             evaluation_pk[later["evaluationId"]] if verified and later else None, evaluation["evaluatedAt"],
             later["evaluatedAt"] if later else evaluation["evaluatedAt"], later["evaluatedAt"] if verified and later else None)])
         rule = RULES[evaluation["ruleId"]]
-        action_rows.append([literal(v) for v in (base + len(action_rows) + 1, pk, "Account owner", "IN_PROGRESS",
+        # An action never claims RESOLVED (the database refuses it): verification
+        # decides that. IN_PROGRESS records an observed change; without one the
+        # action stays OPEN instead of claiming work nobody reported.
+        action_rows.append([literal(v) for v in (base + len(action_rows) + 1, pk, "Account owner", "IN_PROGRESS" if verified else "OPEN",
                                                  rule["remediationGuidance"], rule["verificationCondition"])])
         events = [("DETECTED", evaluation["evaluatedAt"], "SYSTEM", "Read-only baseline evidence confirmed the rule condition.", evaluation["evidenceIds"])]
         if later:

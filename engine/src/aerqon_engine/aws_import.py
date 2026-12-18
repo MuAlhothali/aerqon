@@ -137,8 +137,11 @@ def _import_collector(document: object, assessment_id: str) -> tuple[list[dict[s
                 add("RDS", "AWS::RDS::DBInstance", db["DBInstanceIdentifier"], db["DBInstanceIdentifier"], region,
                     "DescribeDBInstances", fields, "instance", completeness=complete)
 
-    listing = s3.get("ListBuckets", {})
-    if isinstance(listing, dict) and "error" in listing:
+    listing = s3.get("ListBuckets")
+    if not isinstance(listing, dict) or not ("ok" in listing or "error" in listing):
+        # Same rule as the regional calls: a missing listing is "not collected".
+        notes.append("S3 buckets not listed (missing from the collector file).")
+    elif "error" in listing:
         notes.append(f"S3 buckets not listed ({listing['error']}).")
     for name in sorted(s3["buckets"]):
         calls = s3["buckets"][name]

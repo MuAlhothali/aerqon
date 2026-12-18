@@ -18,6 +18,9 @@ Every release remains a local synthetic prototype: **DEMO DATA / SYNTHETIC ENVIR
 
 ### Fixed
 
+- Two database trust tests could pass for the wrong reason: the "PASS from another assessment" test built a PASS with no evidence, so the no-evidence check refused it first. Each test now changes one condition against an otherwise valid PASS, and a positive control proves that valid PASS is accepted (found by the Graphify review on this pull request).
+- A missing `ListBuckets` entry in a collector file is reported as not collected, like the regional calls.
+- `export-sql` marks a remediation action IN_PROGRESS only when the recheck observed the fix; otherwise it stays OPEN.
 - Buckets whose `GetBucketLocation` returns the legacy `EU` value were queried in a region named "EU", which failed. The collector and importer now map `EU` to `eu-west-1` (S3 API reference).
 - A security-group or RDS call missing from a collector file was read as "no resources in this region". It is now reported as not collected.
 - `export-sql` used the same surrogate keys for every assessment, so a second owner assessment could not be loaded into the same database, and a second assessment of the same account collided on its resources. Each assessment now gets its own key block, and existing resources are reused.
