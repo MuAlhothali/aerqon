@@ -13,7 +13,7 @@ dependencies = []
 
 [project.optional-dependencies]
 api = ["fastapi==0.167.0", "uvicorn==0.56.0"]
-dev = ["pytest==9.2.0", "httpx2==2.18.1", "uvicorn==0.56.0", "fastapi==0.167.0", "ruff==0.17.7", "mypy==2.4.1"]
+dev = ["pytest==9.2.0", "httpx2==2.18.1", "uvicorn==0.56.0", "fastapi==0.167.0", "ruff==0.17.7", "mypy==2.5.0"]
 
 [project.scripts]
 aerqon-engine = "aerqon_engine.cli:main"
